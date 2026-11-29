@@ -2,6 +2,7 @@ package org.dolvem.insurguard.Entity;
 
 import jakarta.persistence.*;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.util.UUID;
@@ -18,6 +19,7 @@ import java.util.UUID;
 )
 @Getter
 @Setter
+@NoArgsConstructor
 public class CustomerRole {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

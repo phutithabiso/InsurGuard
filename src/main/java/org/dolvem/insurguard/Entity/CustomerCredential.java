@@ -21,7 +21,7 @@ uniqueConstraints = {
 })
 @Getter
 @Setter
-@NoArgsConstructor(access = lombok.AccessLevel.PROTECTED)
+@NoArgsConstructor()
 public class CustomerCredential {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

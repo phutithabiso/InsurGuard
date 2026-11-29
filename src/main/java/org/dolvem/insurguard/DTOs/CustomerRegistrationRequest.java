@@ -2,6 +2,7 @@ package org.dolvem.insurguard.DTOs;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public record CustomerRegistrationRequest(
@@ -16,6 +17,10 @@ public record CustomerRegistrationRequest(
 
         @NotBlank(message = "Phone number is required")
         @Size(max = 20, message = "Phone number cannot exceed 20 characters")
+        @Pattern(
+                regexp = "^\\+?[0-9\\s()-]{7,20}$",
+                message = "Enter a valid phone number"
+        )
         String phoneNumber,
 
         @NotBlank(message = "Password is required")

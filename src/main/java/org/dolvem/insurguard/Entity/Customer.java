@@ -15,7 +15,7 @@ import java.util.UUID;
 @Table(name="InsureCustomers")
 @Getter
 @Setter
-@NoArgsConstructor(access = lombok.AccessLevel.PROTECTED)
+@NoArgsConstructor()
 public class Customer {
     @Id
     @GeneratedValue(strategy= GenerationType.UUID)
@@ -58,5 +58,6 @@ public class Customer {
     public void preUpdate() {
         this.updated_at = Instant.now();
     }
+
 
 }
