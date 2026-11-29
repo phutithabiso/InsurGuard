@@ -13,7 +13,7 @@ import java.time.Instant;
 @Table(name = "login_audit")
 @Getter
 @Setter
-@NoArgsConstructor(access =  AccessLevel.PROTECTED )
+@NoArgsConstructor()
 public class LoginAuditEvent {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
