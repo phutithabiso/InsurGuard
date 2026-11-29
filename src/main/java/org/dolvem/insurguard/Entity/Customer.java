@@ -20,7 +20,7 @@ public class Customer {
     @Id
     @GeneratedValue(strategy= GenerationType.UUID)
     @Column(name = "customer_id", updatable = false, nullable = false)
-    private UUID customer_id;
+    private UUID customerId;
     @NotBlank(message = "First Name is Required")
     @Column(name = "first_name", nullable = false)
     @Size(min = 2, max = 120, message = "First Name must contain 2 to 120 character")

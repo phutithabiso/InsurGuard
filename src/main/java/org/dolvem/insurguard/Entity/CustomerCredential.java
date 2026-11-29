@@ -26,7 +26,7 @@ public class CustomerCredential {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     @Column(name = "credential_id", nullable = false, updatable = false)
-    public UUID credential_id;
+    public UUID credentialId;
 
     @OneToOne(fetch =  FetchType.LAZY, optional = false)
     @JoinColumn(name = "customer_id", nullable = false,unique = false)
