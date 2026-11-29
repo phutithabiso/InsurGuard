@@ -38,6 +38,9 @@ public class MfaCredential {
     @Column(name = "enabled_at")
     private Instant enabledAt;
 
+    @Column(name = "enabled", nullable = false)
+    private boolean enabled = false;
+
     @Column(name = "last_used_at")
     private Instant lastUsedAt;
 }
