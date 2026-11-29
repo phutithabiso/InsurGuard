@@ -3,7 +3,9 @@ package org.dolvem.insurguard.Entity;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -17,6 +19,8 @@ uniqueConstraints = {
         @UniqueConstraint(name = "uk_customer_credential_customer",
         columnNames = "customer_id")
 })
+@Getter
+@Setter
 @NoArgsConstructor(access = lombok.AccessLevel.PROTECTED)
 public class CustomerCredential {
     @Id
