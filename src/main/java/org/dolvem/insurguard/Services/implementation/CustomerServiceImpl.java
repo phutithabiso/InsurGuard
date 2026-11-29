@@ -1,4 +1,4 @@
-package org.dolvem.insurguard.Services;
+package org.dolvem.insurguard.Services.implementation;
 
 import org.dolvem.insurguard.DTOs.CustomerProfileUpdateRequest;
 import org.dolvem.insurguard.DTOs.CustomerRegistrationRequest;
@@ -7,6 +7,7 @@ import org.dolvem.insurguard.Entity.*;
 import org.dolvem.insurguard.Repository.CustomerCredentialRepository;
 import org.dolvem.insurguard.Repository.CustomerRepository;
 import org.dolvem.insurguard.Repository.CustomerRoleRepository;
+import org.dolvem.insurguard.Services.CustomerService;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
