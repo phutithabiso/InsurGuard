@@ -6,7 +6,6 @@ import org.dolvem.insurguard.Entity.CustomerCredential;
 import org.dolvem.insurguard.Entity.CustomerRole;
 import org.dolvem.insurguard.Repository.CustomerCredentialRepository;
 import org.dolvem.insurguard.Repository.CustomerRoleRepository;
-import org.dolvem.insurguard.Services.CustomerService;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
