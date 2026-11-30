@@ -1,0 +1,43 @@
+package org.dolvem.insurguard.Entity;
+
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.time.Instant;
+import java.util.UUID;
+
+@Entity
+@Table(name= "mfa_login_challenges")
+@Getter
+@Setter
+
+public class MfaLoginChallenge {
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID challengeId;
+
+    @ManyToOne(fetch = FetchType.LAZY,optional = false)
+    @JoinColumn(name= "customer_id",nullable = false)
+    private Customer customer;
+
+    @ManyToOne(fetch = FetchType.LAZY,optional = false)
+    @JoinColumn(name ="mfa_id", nullable = false)
+    private MfaCredential mfaCredential;
+
+    @Column(name= "create_at", nullable = false)
+    private Instant createAt;
+
+    @Column(name= "expiresAt", nullable = false)
+    private Instant expiresAt;
+
+    @Column(name = "consumeAt")
+    private Instant consumeAt;
+
+    @Column(name ="failed_attempts", nullable = false)
+    private int failedAttempts = 0;
+
+    public MfaLoginChallenge() {
+    }
+}
