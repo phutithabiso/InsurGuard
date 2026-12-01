@@ -45,4 +45,7 @@ public class MfaCredential {
 
     @Column(name = "last_used_at")
     private Instant lastUsedAt;
+
+    @Column(name = "encrypted_secret", nullable = false, length = 512)
+    private String encryptedSecret;
 }
