@@ -3,7 +3,13 @@ package org.dolvem.insurguard.Services.implementation;
 import org.dolvem.insurguard.Services.TotpService;
 import org.springframework.stereotype.Service;
 
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
+import java.security.MessageDigest;
+import java.time.Instant;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.Locale;
@@ -21,16 +27,57 @@ public class TotpServiceImpl implements TotpService {
 
     @Override
     public boolean verifyTotpCode(String code, String secret) {
-        if(secret == null || secret.isBlank()) {
+        if (secret == null || secret.isBlank()) {
             return false;
         }
-        if(code == null || !code.matches("\\d{6}")) {
+        if (code == null || !code.matches("\\d{6}")) {
             return false;
         }
         try {
             byte[] secretBytes = decodeBase32(secret);
+            long currentCounter = Instant.now().getEpochSecond() / TIME_STEP_SECOUNDS;
+
+            for (int window = -ALLOWED_TIME_WINDOW; window <= ALLOWED_TIME_WINDOW; window++) {
+                String expectedCode = generateCode(
+                        secretBytes, currentCounter + window);
+
+                boolean matches = MessageDigest.isEqual(
+                        expectedCode.getBytes(
+                                java.nio.charset.StandardCharsets.US_ASCII),
+                        code.getBytes(
+                                java.nio.charset.StandardCharsets.US_ASCII));
+                if (matches) {
+                    return true;
+                }
+            }
+            return false;
+        } catch (GeneralSecurityException e) {
+            throw new RuntimeException(e);
         }
 
+    }
+
+    private String generateCode(byte[] secretBytes, long counter)
+    throws GeneralSecurityException {
+        Mac mac = Mac.getInstance(HMAC_ALGORITHM);
+        SecretKeySpec key = new SecretKeySpec(secretBytes, HMAC_ALGORITHM);
+        mac.init(key);
+
+        byte[] counterBytes = ByteBuffer.allocate(Long.BYTES).putLong(counter).array();
+        byte[] hash = mac.doFinal(counterBytes);
+
+        int offset = hash[hash.length - 1] & 0xf;
+        int binaryCode =
+                ((hash[offset] & 0x7F) << 24)
+                | ((hash[offset + 1] & 0xFF) << 16)
+                | ((hash[offset + 2] & 0xFF) << 8)
+                | (hash[offset + 3] & 0xFF);
+        int otp = binaryCode % MODULUS;
+        return  String.format(
+                Locale.ROOT,
+                "%04d",
+                otp
+        );
     }
 
     private byte[] decodeBase32(String secret) {
