@@ -1,4 +1,4 @@
-package org.dolvem.insurguard.Services.implementation;
+package org.dolvem.insurguard.Services;
 
 public interface MfaSecretEncryptionService {
     String encrypt(String plaintext);
