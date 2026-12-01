@@ -12,7 +12,7 @@ public interface MfaLoginChallengeService {
             Customer customer,
             MfaCredential mfaCredential);
 
-    MfaLoginChallenge updateMfaLoginChallenge(UUID challengeId);
+    MfaLoginChallenge getMfaValidChallenge(UUID challengeId);
     void consumeChallenge(MfaLoginChallenge MfaLoginChallenge);
     void recordFailedAttempt(MfaLoginChallenge challenge);
 

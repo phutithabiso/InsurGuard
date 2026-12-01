@@ -1,6 +1,5 @@
 package org.dolvem.insurguard.Repository;
 
-import jakarta.persistence.Entity;
 import jakarta.persistence.LockModeType;
 import org.dolvem.insurguard.Entity.MfaLoginChallenge;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -17,12 +16,12 @@ public interface MfaLoginChallengeRepository extends JpaRepository<MfaLoginChall
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
-               SELECT challenge
-               FROM MfaLoginChallenge challenge
-               WHERE challege.challengeId =:challengeId
-               AND challenge.consumeAt IS NULL
-               AND challenge.expiresAt >: now
-""")
+               SELECT c
+               FROM MfaLoginChallenge c
+               WHERE c.challengeId =:challengeId
+               AND c.consumeAt IS NULL
+               AND c.expiresAt >: now
+        """)
     Optional<MfaLoginChallenge> findByChallengeForUpdate(
             @Param("challengeId") UUID challengeId,
             @Param("now") Instant now
