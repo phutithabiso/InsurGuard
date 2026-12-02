@@ -20,7 +20,7 @@ public interface MfaLoginChallengeRepository extends JpaRepository<MfaLoginChall
                FROM MfaLoginChallenge c
                WHERE c.challengeId =:challengeId
                AND c.consumeAt IS NULL
-               AND c.expiresAt >: now
+               AND c.expiresAt > :now
         """)
     Optional<MfaLoginChallenge> findByChallengeForUpdate(
             @Param("challengeId") UUID challengeId,
