@@ -14,6 +14,8 @@ public interface CustomerCredentialRepository extends JpaRepository<CustomerCred
      boolean existsByCustomerCustomerId(UUID customerId);
 
      // let find credential by current status
-    Optional<CustomerCredential> findByCredentialStatus(CustomerCredential customerCredential);
+     Optional<CustomerCredential> findByCredentialStatus(
+             CustomerCredential customerCredential
+     );
 
 }
