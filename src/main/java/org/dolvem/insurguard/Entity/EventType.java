@@ -1,0 +1,14 @@
+package org.dolvem.insurguard.Entity;
+
+public enum EventType {
+    LOGIN_SUCCESS,
+    LOGIN_FAILURE,
+    LOGOUT,
+    PASSWORD_RESET_REQUESTED,
+    PASSWORD_RESET_COMPLETED,
+    PASSWORD_CHANGED,
+    ACCOUNT_SUSPENDED,
+    ACCOUNT_REACTIVATED,
+    MFA_SUCCESS,
+    MFA_FAILURE
+}
