@@ -10,7 +10,8 @@ import org.springframework.stereotype.Service;
 public class AuthenticationServiceImpl implements AuthenticationService {
 
     @Override
-    public AuthenticationResponse login(CustomerLoginRequest request) {
+    public AuthenticationResponse login(CustomerLoginRequest request)
+    {
         return null;
     }
 

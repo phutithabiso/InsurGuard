@@ -1,8 +1,9 @@
 package org.dolvem.insurguard.Services;
 
 public interface TotpService {
-    boolean verifyTotpCode(
+  public boolean verifyTotpCode(
             String secret,
             String code
     );
+
 }

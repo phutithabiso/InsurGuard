@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.Objects;
 import java.util.UUID;
 /*
 We will enforce a maximum of 5 failed MFA attempts.
@@ -29,6 +30,7 @@ public class MfaLoginChallengeServiceImpl  implements MfaLoginChallengeService {
     private final MfaLoginChallengeRepository repository;
 
     public MfaLoginChallengeServiceImpl(MfaLoginChallengeRepository repository) {
+
         this.repository = repository;
     }
 
@@ -38,8 +40,19 @@ public class MfaLoginChallengeServiceImpl  implements MfaLoginChallengeService {
        if(customer == null || mfaCredential == null) {
            throw  new IllegalArgumentException("Customer and/or mfaCredential are required");
        }
+        if (customer.getCustomerId() == null ||
+                mfaCredential.getCustomer() == null ||
+                !Objects.equals(
+                        customer.getCustomerId(),
+                        mfaCredential.getCustomer().getCustomerId()
+                )) {
+
+            throw new IllegalArgumentException(
+                    "MFA credential does not belong to this customer"
+            );
+        }
        if(!mfaCredential.isEnabled()){
-           throw  new IllegalArgumentException("MfaCredential is disabled");
+           throw  new IllegalArgumentException("Mfa Credential is not enabled");
        }
        Instant now = Instant.now();
 
@@ -56,6 +69,9 @@ public class MfaLoginChallengeServiceImpl  implements MfaLoginChallengeService {
     @Override
     @Transactional
     public MfaLoginChallenge getMfaValidChallenge(UUID challengeId) {
+        if(challengeId == null) {
+            throw  new IllegalArgumentException("MFA challenge ID is required");
+        }
         return repository
                 //obtain the database lock while challenge is processed
                 .findByChallengeForUpdate(challengeId,Instant.now())
@@ -66,15 +82,40 @@ public class MfaLoginChallengeServiceImpl  implements MfaLoginChallengeService {
 
     @Override
     public void consumeChallenge(MfaLoginChallenge challenge) {
-        challenge.setConsumeAt(Instant.now());
-        repository.save(challenge);
+        validateChallenge(challenge);
+        if (challenge.getConsumeAt() == null) {
+            challenge.setConsumeAt(Instant.now());
+            repository.save(challenge);
+        }
+    }
+
+    private void validateChallenge(MfaLoginChallenge challenge) {
+        if (challenge == null || challenge.getChallengeId() == null) {
+            throw  new IllegalArgumentException("A valid MFA challenge id required");
+        }
+        if(challenge.getConsumeAt() != null) {
+            throw  new IllegalArgumentException("MFA challenge has already been consumed ");
+
+        }
+        if(challenge.getExpiresAt() == null ||
+                !challenge.getExpiresAt().isAfter(Instant.now())) {
+            throw  new IllegalArgumentException("MFA challenge has expired");
+        }
     }
 
     @Override
     public void recordFailedAttempt(MfaLoginChallenge challenge) {
-        int failedAttempts = challenge.getFailedAttempts()+ 1;
-        challenge.setFailedAttempts(failedAttempts);
-        if(failedAttempts >= MAX_FAILED_ATTEMPTS) {
+        validateChallenge(challenge);
+
+        if (challenge.getFailedAttempts() >= MAX_FAILED_ATTEMPTS) {
+            challenge.setConsumeAt(Instant.now());
+            repository.save(challenge);
+            return;
+        }
+        int updateAttempts = challenge.getFailedAttempts()+ 1;
+        challenge.setFailedAttempts(updateAttempts);
+
+        if(updateAttempts >= MAX_FAILED_ATTEMPTS) {
             challenge.setConsumeAt(Instant.now());
         }
         repository.save(challenge);

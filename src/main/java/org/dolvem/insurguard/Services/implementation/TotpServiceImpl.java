@@ -21,6 +21,7 @@ public class TotpServiceImpl implements TotpService {
     private static final int CODE_DIGITS = 6;
     private static final int TIME_STEP_SECONDS = 30;
 
+
     // Allows one time interval before or after the current interval.
     private static final int ALLOWED_TIME_WINDOW = 1;
     private static final int MODULUS = 1_000_000;

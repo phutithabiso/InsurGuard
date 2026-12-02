@@ -1,9 +1,6 @@
 package org.dolvem.insurguard.Services.implementation;
 
-import org.dolvem.insurguard.Entity.AccountStatus;
-import org.dolvem.insurguard.Entity.CredentialStatus;
-import org.dolvem.insurguard.Entity.CustomerCredential;
-import org.dolvem.insurguard.Entity.CustomerRole;
+import org.dolvem.insurguard.Entity.*;
 import org.dolvem.insurguard.Repository.CustomerCredentialRepository;
 import org.dolvem.insurguard.Repository.CustomerRoleRepository;
 import org.springframework.security.core.userdetails.User;
@@ -11,6 +8,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Locale;
@@ -28,32 +26,53 @@ public class UserDetailsServiceImpl implements UserDetailsService {
     }
 
     @Override
-    public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        //normalise email
-        String normalizedEmail = email
-                .trim()
-                .toLowerCase(Locale.ROOT);
+    public UserDetails loadUserByUsername(String email)
+            throws UsernameNotFoundException {
 
-        // find customer credential
+        // Validate and normalize the supplied email.
+        if (email == null || email.isBlank()) {
+            throw new UsernameNotFoundException(
+                    "Invalid email or password"
+            );
+        }
+
+        String normalizedEmail = email.trim().toLowerCase(Locale.ROOT);
+
+        // Retrieve the customer's login credentials.
         CustomerCredential credential = credentialRepository.findByLoginEmail(normalizedEmail)
-                .orElseThrow(() -> new UsernameNotFoundException("Invaild email or password"));
+                .orElseThrow(() -> new UsernameNotFoundException("Invalid email or password"));
 
-        // retrive the customer info
-        var customer = credential.getCustomer();
+        // Retrieve the associated customer.
+        Customer customer = credential.getCustomer();
 
-        //create a customer and credential status
-        boolean accountActive  = customer.getAccountStatus() == AccountStatus.ACTIVE;
+        if (customer == null) {throw new UsernameNotFoundException("Invalid email or password");
+        }
+
+        // Check account and credential status.
+        boolean accountActive = customer.getAccountStatus() == AccountStatus.ACTIVE;
+
         boolean credentialActive = credential.getCredentialStatus() == CredentialStatus.ACTIVE;
 
-       // Retrive   customer roles
+        // Retrieve the customer's assigned roles.
         List<CustomerRole> customerRoles = roleRepository.findAllByCustomerCustomerId(
-                customer.getCustomerId());
-        if(customerRoles.isEmpty()) {
-            throw new UsernameNotFoundException("Customer has no assigned roles");
+                customer.getCustomerId()
+                );
+
+        if (customerRoles.isEmpty()) {throw new UsernameNotFoundException("Invalid email or password");
         }
+
+        // Convert role names into Spring Security roles.
         String[] roles = customerRoles.stream()
-                .map(role -> role.getRoleName().name())
+                .map(CustomerRole::getRoleName)
+                .filter(roleName -> roleName != null)
+                .map(Enum::name)
                 .toArray(String[]::new);
+
+        if (roles.length == 0) {
+            throw new UsernameNotFoundException(
+                    "Invalid email or password"
+            );
+        }
 
 
 //we are building spring security her for user details
