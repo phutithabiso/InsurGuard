@@ -53,7 +53,7 @@ public class CustomerServiceImpl implements CustomerService {
         // now we are creating a profile
         Customer customer = new Customer();
 
-        customer.setFullName(request.email().trim());
+        customer.setFullName(request.fullName().trim());
         customer.setPhoneNumber(request.phoneNumber() == null
                 ? null : request.phoneNumber().trim());
         customer.setAccountStatus(AccountStatus.ACTIVE);
