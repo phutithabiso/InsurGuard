@@ -33,7 +33,7 @@ public class TotpServiceImpl implements TotpService {
         this(Clock.systemUTC());
     }
 
-    TotpServiceImpl(Clock clock) {
+    public TotpServiceImpl(Clock clock) {
         this.clock = clock;
     }
     @Override
@@ -47,7 +47,7 @@ public class TotpServiceImpl implements TotpService {
         try {
             byte[] secretBytes = decodeBase32(secret);
             clock.instant();
-            long currentCounter = Instant.now().getEpochSecond() / TIME_STEP_SECONDS;
+            long currentCounter = clock.instant().getEpochSecond() / TIME_STEP_SECONDS;
 
             for (int window = -ALLOWED_TIME_WINDOW; window <= ALLOWED_TIME_WINDOW; window++) {
                 String expectedCode = generateCode(
