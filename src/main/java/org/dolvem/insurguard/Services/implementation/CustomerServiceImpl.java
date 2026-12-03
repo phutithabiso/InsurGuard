@@ -41,8 +41,7 @@ public class CustomerServiceImpl implements CustomerService {
     @Override
     @Transactional
     public CustomerResponse registerCustomer(CustomerRegistrationRequest request) {
-        String normalizeEmail = request.email()
-                .trim()
+        String normalizeEmail = request.email().trim()
                 .toLowerCase(Locale.ROOT);
         // we are checking if an email already exits
         if(credentialRepository.existsByLoginEmail(normalizeEmail)) {

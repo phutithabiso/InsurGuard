@@ -9,6 +9,7 @@ import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
+import java.time.Clock;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.Base64;
@@ -26,6 +27,15 @@ public class TotpServiceImpl implements TotpService {
     private static final int ALLOWED_TIME_WINDOW = 1;
     private static final int MODULUS = 1_000_000;
 
+    private final Clock clock;
+
+    public TotpServiceImpl() {
+        this(Clock.systemUTC());
+    }
+
+    TotpServiceImpl(Clock clock) {
+        this.clock = clock;
+    }
     @Override
     public boolean verifyTotpCode(String code, String secret) {
         if (secret == null || secret.isBlank()) {
@@ -36,6 +46,7 @@ public class TotpServiceImpl implements TotpService {
         }
         try {
             byte[] secretBytes = decodeBase32(secret);
+            clock.instant();
             long currentCounter = Instant.now().getEpochSecond() / TIME_STEP_SECONDS;
 
             for (int window = -ALLOWED_TIME_WINDOW; window <= ALLOWED_TIME_WINDOW; window++) {
