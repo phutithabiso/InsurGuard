@@ -7,6 +7,6 @@ public record AuthenticationResponse(
         boolean mfaRequired,
         String message,
         CustomerResponse customer,
-        UUID challengeID
+        UUID challengeId
 ) {
 }
