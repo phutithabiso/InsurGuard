@@ -61,8 +61,7 @@ public class MfaSecretEncryptionServiceImplTest {
     @Test
     void shouldRejectNullPlaintext() {
         assertThrows(
-                IllegalArgumentException.class,
-                () -> encryptionService.encrypt(null)
+                IllegalArgumentException.class, () -> encryptionService.encrypt(null)
         );
     }
 

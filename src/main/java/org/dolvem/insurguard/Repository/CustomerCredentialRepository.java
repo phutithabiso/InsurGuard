@@ -1,6 +1,7 @@
 package org.dolvem.insurguard.Repository;
 
 import org.dolvem.insurguard.Entity.AccountStatus;
+import org.dolvem.insurguard.Entity.CredentialStatus;
 import org.dolvem.insurguard.Entity.CustomerCredential;
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -15,7 +16,7 @@ public interface CustomerCredentialRepository extends JpaRepository<CustomerCred
 
      // let find credential by current status
      Optional<CustomerCredential> findByCredentialStatus(
-             CustomerCredential customerCredential
+             CredentialStatus credentialStatus
      );
 
 }

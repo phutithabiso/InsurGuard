@@ -6,5 +6,5 @@ public record LogoutResponse(
         boolean loggedOut,
         Instant loggedOutAt,
         String message
-) {
+)  {
 }
