@@ -1,7 +1,7 @@
 package org.dolvem.insurguard.Services;
 
-public interface OtpServices {
+public interface OtpService {
     String generateOtp();
     String HashOtp(String otp);
-    String verifyOtp(String otp, String verificationCodeHash);
+    boolean verifyOtp(String otp, String verificationCodeHash);
 }
