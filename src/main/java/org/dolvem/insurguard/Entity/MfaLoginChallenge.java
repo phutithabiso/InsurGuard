@@ -41,5 +41,8 @@ public class MfaLoginChallenge {
     @Column(name ="failed_attempts", nullable = false)
     private int failedAttempts = 0;
 
+    @Column(name = "verfication_code_hash",length=255)
+    private String verificationCodeHash;
+
 
 }
