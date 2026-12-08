@@ -2,6 +2,7 @@ package org.dolvem.insurguard.Services.implementation;
 
 import org.dolvem.insurguard.Services.OtpService;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
@@ -10,7 +11,7 @@ import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.HexFormat;
-
+@Service
 public class OtpServicesImpl implements OtpService {
     private static final int OTP_LENGTH = 6;
     private static final String HMAC_ALGORITHM = "HmacSHA256";
