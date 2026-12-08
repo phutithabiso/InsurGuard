@@ -1,100 +1,142 @@
+
 package org.dolvem.insurguard.Services.implementation;
 
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
-import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 import org.dolvem.insurguard.DTOs.MfaVerificationRequest;
 import org.dolvem.insurguard.DTOs.MfaVerificationResponse;
 import org.dolvem.insurguard.Entity.MfaCredential;
 import org.dolvem.insurguard.Entity.MfaLoginChallenge;
+import org.dolvem.insurguard.Entity.MfaMethod;
 import org.dolvem.insurguard.Services.MfaLoginChallengeService;
 import org.dolvem.insurguard.Services.MfaSecretEncryptionService;
 import org.dolvem.insurguard.Services.MfaVerificationService;
-import org.springframework.beans.factory.annotation.Value;
+import org.dolvem.insurguard.Services.OtpService;
 import org.springframework.stereotype.Service;
 
-import javax.crypto.spec.SecretKeySpec;
-import java.security.SecureRandom;
 import java.time.Instant;
-import java.util.Base64;
 import java.util.UUID;
 
 @Service
+public class MfaVerificationServiceImpl implements MfaVerificationService {
 
-public class MfaVerificationServiceImpl  implements MfaVerificationService {
- private final MfaSecretEncryptionService encryptionService;
- private final MfaLoginChallengeService challengeService;
- private final TotpServiceImpl totpService;
     private static final int MAX_FAILED_ATTEMPTS = 5;
 
-    public MfaVerificationServiceImpl(MfaSecretEncryptionService encryptionService,
-                                      MfaLoginChallengeService challengeService,
-                                      TotpServiceImpl totpService) {
+    private final MfaSecretEncryptionService encryptionService;
+    private final MfaLoginChallengeService challengeService;
+    private final TotpServiceImpl totpService;
+    private final OtpService otpService;
+
+    public MfaVerificationServiceImpl(
+            MfaSecretEncryptionService encryptionService,
+            MfaLoginChallengeService challengeService,
+            TotpServiceImpl totpService,
+            OtpService otpService
+    ) {
         this.encryptionService = encryptionService;
         this.challengeService = challengeService;
         this.totpService = totpService;
+        this.otpService = otpService;
     }
-    
-
 
     @Override
     @Transactional
-    public MfaVerificationResponse verifyLoginCode(MfaVerificationRequest request) {
+    public MfaVerificationResponse verifyLoginCode(
+            MfaVerificationRequest request
+    ) {
 
-        if (request == null ||
-                request.challengeId() == null ||
-                request.code() == null) {
-            return failedResponse("MFA verification details are required");
-        }
-        UUID challengedId;
-        try {
-            challengedId = UUID.fromString(request.challengeId());
-        }catch(IllegalArgumentException e) {
+        if (request == null
+                || request.challengeId() == null
+                || request.code() == null
+                || !request.code().matches("\\d{6}")) {
+
             return failedResponse("MFA verification details are invalid");
         }
-        MfaLoginChallenge c;
+
+        UUID challengeId;
 
         try {
-           c = challengeService.getMfaValidChallenge(challengedId);
-        }catch(EntityNotFoundException e) {
-            return  failedResponse("MFA verification details not found");
-
+            challengeId = UUID.fromString(request.challengeId());
+        } catch (IllegalArgumentException exception) {
+            return failedResponse("MFA verification details are invalid");
         }
-        if(c.getFailedAttempts()==MAX_FAILED_ATTEMPTS) {
+
+        MfaLoginChallenge challenge;
+
+        try {
+            challenge = challengeService.getMfaValidChallenge(challengeId);
+        } catch (EntityNotFoundException exception) {
+            return failedResponse("MFA verification challenge is invalid or expired");
+        }
+
+        if (challenge.getFailedAttempts() >= MAX_FAILED_ATTEMPTS) {
             return failedResponse("MFA verification attempts exceeded");
         }
-        MfaCredential cred = c.getMfaCredential();
-        if(cred == null || ! cred.isEnabled()) {
-            challengeService.consumeChallenge(c);
+
+        MfaCredential credential = challenge.getMfaCredential();
+
+        if (credential == null || !credential.isEnabled()) {
+            challengeService.consumeChallenge(challenge);
             return failedResponse("MFA is not enabled for this account");
         }
-        if(cred.getEncryptedSecret() == null ||
-                cred.getEncryptedSecret().isBlank()) {
-            challengeService.consumeChallenge(c);
-            return failedResponse("MFA credential is unavailable");
+
+        boolean verified;
+
+        try {
+            MfaMethod method = credential.getMethod();
+
+            verified = switch (method) {
+
+                case AUTHENTICATE_APP -> verifyAuthenticatorApp(
+                        credential,
+                        request.code()
+                );
+
+                case SMS, EMAIL -> otpService.verifyOtp(
+                        request.code(),
+                        challenge.getVerificationCodeHash()
+                );
+
+                case PASSKEY -> false;
+            };
+
+        } catch (RuntimeException exception) {
+            challengeService.consumeChallenge(challenge);
+            return failedResponse("MFA verification could not be completed");
         }
-        //Decrypt the customer's TOTP secret
-        String secret = encryptionService.decrypt(cred.getEncryptedSecret());
 
-        // verify the six-digit authenticator code
-        boolean verified = totpService.verifyTotpCode(secret, request.code());
-
-        if(!verified) {
-            challengeService.recordFailedAttempt(c);
+        if (!verified) {
+            challengeService.recordFailedAttempt(challenge);
             return failedResponse("MFA verification code failed");
         }
 
-        // update the last successfully MFA usage.
-        cred.setLastUsedAt(Instant.now());
+        credential.setLastUsedAt(Instant.now());
 
-        return  new MfaVerificationResponse(
+        // Prevent successful challenge reuse.
+        challengeService.consumeChallenge(challenge);
+
+        return new MfaVerificationResponse(
                 true,
                 true,
-                "MFA verification Successful",
+                "MFA verification successful",
                 Instant.now()
         );
+    }
 
+    private boolean verifyAuthenticatorApp(
+            MfaCredential credential,
+            String code
+    ) {
+
+        String encryptedSecret = credential.getEncryptedSecret();
+
+        if (encryptedSecret == null || encryptedSecret.isBlank()) {
+            return false;
+        }
+
+        String secret = encryptionService.decrypt(encryptedSecret);
+
+        return totpService.verifyTotpCode(secret, code);
     }
 
     private MfaVerificationResponse failedResponse(String message) {
@@ -103,7 +145,6 @@ public class MfaVerificationServiceImpl  implements MfaVerificationService {
                 false,
                 message,
                 null
-
         );
     }
 }
