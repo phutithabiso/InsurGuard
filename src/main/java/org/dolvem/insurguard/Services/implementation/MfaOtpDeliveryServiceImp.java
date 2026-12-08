@@ -7,23 +7,24 @@ import org.dolvem.insurguard.Services.MfaOtpDeliveryService;
 import org.dolvem.insurguard.Services.OtpService;
 import org.dolvem.insurguard.Services.SmsService;
 import org.jspecify.annotations.NonNull;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Objects;
 
 import static org.dolvem.insurguard.Entity.MfaMethod.AUTHENTICATE_APP;
 import static org.dolvem.insurguard.Entity.MfaMethod.PASSKEY;
-
+@Service
 public class MfaOtpDeliveryServiceImp  implements MfaOtpDeliveryService {
     private final OtpService otpService;
     private final SmsService smsService;
     private final EmailService emailService;
     private final MfaLoginChallengeRepository challengeRepository;
-    public MfaOtpDeliveryServiceImp(OtpService otpService, OtpService otpService1,
+    public MfaOtpDeliveryServiceImp(OtpService otpService,
                                     SmsService smsService,
                                     EmailService emailService,
                                     MfaLoginChallengeRepository challengeRepository) {
-        this.otpService = otpService1;
+        this.otpService = otpService;
         this.smsService = smsService;
         this.emailService = emailService;
         this.challengeRepository = challengeRepository;
