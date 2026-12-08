@@ -6,17 +6,23 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.repository.CrudRepository;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 public interface MfaCredentialRepository extends JpaRepository<MfaCredential, UUID> {
+
     List<MfaCredential> findAllByCustomerCustomerId(UUID customerId);
+    List<MfaCredential> findAllByCustomerCustomerIdAndEnabledTrue(
+            UUID customerId
+    );
     List<MfaCredential> findAllByCustomerIdAndMethod(
             UUID customerId,
             MfaMethod method
     );
-    List<MfaCredential> findByMfaIdAndCustomerCustomerId(
+    Optional<MfaCredential> findByMfaIdAndCustomerCustomerId(
             UUID mfaId,
-            UUID customerId);
+            UUID customerId
+    );
     boolean existsByCustomerCustomerIdAndMethod(
             UUID customerId,
             MfaMethod method

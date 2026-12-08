@@ -1,5 +1,6 @@
 package org.dolvem.insurguard.DTOs;
 
+import java.util.List;
 import java.util.UUID;
 
 public record AuthenticationResponse(
@@ -7,6 +8,7 @@ public record AuthenticationResponse(
         boolean mfaRequired,
         String message,
         CustomerResponse customer,
-        UUID challengeId
+        UUID challengeId,
+        List<MfaMethodOptionResponse> mfaMethods
 ) {
 }
