@@ -1,7 +1,7 @@
 package org.dolvem.insurguard.Repository;
 
 import org.dolvem.insurguard.Entity.CustomerRole;
-import org.dolvem.insurguard.Entity.RoleName;
+import org.dolvem.insurguard.Entity.Enums.RoleName;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

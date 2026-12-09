@@ -1,6 +1,7 @@
 package org.dolvem.insurguard.Services.implementation;
 
 import org.dolvem.insurguard.Entity.*;
+import org.dolvem.insurguard.Entity.Enums.MfaMethod;
 import org.dolvem.insurguard.Repository.MfaLoginChallengeRepository;
 import org.dolvem.insurguard.Services.EmailService;
 import org.dolvem.insurguard.Services.MfaOtpDeliveryService;
@@ -12,8 +13,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Objects;
 
-import static org.dolvem.insurguard.Entity.MfaMethod.AUTHENTICATE_APP;
-import static org.dolvem.insurguard.Entity.MfaMethod.PASSKEY;
 @Service
 public class MfaOtpDeliveryServiceImp  implements MfaOtpDeliveryService {
     private final OtpService otpService;

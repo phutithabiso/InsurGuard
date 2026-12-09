@@ -1,6 +1,6 @@
-package org.dolvem.insurguard.DTOs;
+package org.dolvem.insurguard.DTOs.Response;
 
-import org.dolvem.insurguard.Entity.RoleName;
+import org.dolvem.insurguard.Entity.Enums.RoleName;
 
 import java.util.UUID;
 

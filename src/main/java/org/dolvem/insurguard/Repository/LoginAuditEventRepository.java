@@ -1,7 +1,7 @@
 package org.dolvem.insurguard.Repository;
 
-import org.dolvem.insurguard.Entity.AuditResult;
-import org.dolvem.insurguard.Entity.EventType;
+import org.dolvem.insurguard.Entity.Enums.AuditResult;
+import org.dolvem.insurguard.Entity.Enums.EventType;
 import org.dolvem.insurguard.Entity.LoginAuditEvent;
 import org.springframework.data.jpa.repository.JpaRepository;
 

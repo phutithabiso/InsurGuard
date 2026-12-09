@@ -1,6 +1,8 @@
 package org.dolvem.insurguard.Services.implementation;
 
 import org.dolvem.insurguard.Entity.*;
+import org.dolvem.insurguard.Entity.Enums.AccountStatus;
+import org.dolvem.insurguard.Entity.Enums.CredentialStatus;
 import org.dolvem.insurguard.Repository.CustomerCredentialRepository;
 import org.dolvem.insurguard.Repository.CustomerRoleRepository;
 import org.springframework.security.core.userdetails.User;
@@ -8,7 +10,6 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Locale;

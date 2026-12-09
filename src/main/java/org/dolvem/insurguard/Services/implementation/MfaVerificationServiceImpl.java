@@ -3,11 +3,11 @@ package org.dolvem.insurguard.Services.implementation;
 
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
-import org.dolvem.insurguard.DTOs.MfaVerificationRequest;
-import org.dolvem.insurguard.DTOs.MfaVerificationResponse;
+import org.dolvem.insurguard.DTOs.Request.MfaVerificationRequest;
+import org.dolvem.insurguard.DTOs.Response.MfaVerificationResponse;
 import org.dolvem.insurguard.Entity.MfaCredential;
 import org.dolvem.insurguard.Entity.MfaLoginChallenge;
-import org.dolvem.insurguard.Entity.MfaMethod;
+import org.dolvem.insurguard.Entity.Enums.MfaMethod;
 import org.dolvem.insurguard.Services.MfaLoginChallengeService;
 import org.dolvem.insurguard.Services.MfaSecretEncryptionService;
 import org.dolvem.insurguard.Services.MfaVerificationService;

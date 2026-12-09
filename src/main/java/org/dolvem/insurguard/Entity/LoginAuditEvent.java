@@ -5,6 +5,8 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.dolvem.insurguard.Entity.Enums.AuditResult;
+import org.dolvem.insurguard.Entity.Enums.EventType;
 
 import java.time.Instant;
 

@@ -1,6 +1,6 @@
-package org.dolvem.insurguard.DTOs;
+package org.dolvem.insurguard.DTOs.Response;
 
-import org.dolvem.insurguard.Entity.AccountStatus;
+import org.dolvem.insurguard.Entity.Enums.AccountStatus;
 
 import java.time.Instant;
 import java.util.UUID;

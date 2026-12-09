@@ -1,4 +1,4 @@
-package org.dolvem.insurguard.Entity;
+package org.dolvem.insurguard.Entity.Enums;
 
 public enum AccountStatus {
     PENDING,

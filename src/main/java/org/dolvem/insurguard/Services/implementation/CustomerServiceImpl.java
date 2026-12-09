@@ -1,11 +1,14 @@
 package org.dolvem.insurguard.Services.implementation;
 
-import org.dolvem.insurguard.DTOs.CustomerProfileUpdateRequest;
-import org.dolvem.insurguard.DTOs.CustomerRegistrationRequest;
-import org.dolvem.insurguard.DTOs.CustomerResponse;
+import org.dolvem.insurguard.DTOs.Request.CustomerProfileUpdateRequest;
+import org.dolvem.insurguard.DTOs.Request.CustomerRegistrationRequest;
+import org.dolvem.insurguard.DTOs.Response.CustomerResponse;
 import org.dolvem.insurguard.Entity.*;
 import org.dolvem.insurguard.Entity.Customer;
 import org.dolvem.insurguard.Entity.CustomerRole;
+import org.dolvem.insurguard.Entity.Enums.AccountStatus;
+import org.dolvem.insurguard.Entity.Enums.CredentialStatus;
+import org.dolvem.insurguard.Entity.Enums.RoleName;
 import org.dolvem.insurguard.Repository.CustomerCredentialRepository;
 import org.dolvem.insurguard.Repository.CustomerRepository;
 import org.dolvem.insurguard.Repository.CustomerRoleRepository;

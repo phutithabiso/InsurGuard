@@ -1,9 +1,7 @@
-package org.dolvem.insurguard.DTOs;
+package org.dolvem.insurguard.DTOs.Request;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
-
-import java.util.UUID;
 
 public record MfaVerificationRequest(
         @NotBlank(message = "Verlidation code is required")

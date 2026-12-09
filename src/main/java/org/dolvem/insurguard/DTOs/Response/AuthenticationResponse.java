@@ -1,4 +1,4 @@
-package org.dolvem.insurguard.DTOs;
+package org.dolvem.insurguard.DTOs.Response;
 
 import java.util.List;
 import java.util.UUID;

@@ -1,6 +1,6 @@
 package org.dolvem.insurguard.Repository;
 
-import org.dolvem.insurguard.Entity.AccountStatus;
+import org.dolvem.insurguard.Entity.Enums.AccountStatus;
 import org.dolvem.insurguard.Entity.Customer;
 import org.springframework.data.jpa.repository.JpaRepository;
 

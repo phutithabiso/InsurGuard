@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.dolvem.insurguard.Entity.Enums.CredentialStatus;
 
 import java.time.Instant;
 import java.util.UUID;

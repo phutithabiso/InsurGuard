@@ -1,8 +1,8 @@
 package org.dolvem.insurguard.Services;
 
-import org.dolvem.insurguard.DTOs.CustomerProfileUpdateRequest;
-import org.dolvem.insurguard.DTOs.CustomerRegistrationRequest;
-import org.dolvem.insurguard.DTOs.CustomerResponse;
+import org.dolvem.insurguard.DTOs.Request.CustomerProfileUpdateRequest;
+import org.dolvem.insurguard.DTOs.Request.CustomerRegistrationRequest;
+import org.dolvem.insurguard.DTOs.Response.CustomerResponse;
 
 import java.util.UUID;
 
