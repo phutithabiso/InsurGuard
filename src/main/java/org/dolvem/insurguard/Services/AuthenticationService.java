@@ -5,7 +5,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.dolvem.insurguard.DTOs.Request.MfaVerificationRequest;
 import org.dolvem.insurguard.DTOs.Response.AuthenticationResponse;
 import org.dolvem.insurguard.DTOs.Request.CustomerLoginRequest;
-import org.dolvem.insurguard.DTOs.Response.MfaMethodSelectionRequest;
+import org.dolvem.insurguard.DTOs.Request.MfaMethodSelectionRequest;
 
 public interface AuthenticationService {
 
