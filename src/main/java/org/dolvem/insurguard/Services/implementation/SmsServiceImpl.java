@@ -16,8 +16,8 @@ public class SmsServiceImpl implements SmsService {
         if(phoneNumber == null || phoneNumber.isBlank()) {
             throw new IllegalArgumentException("Phone number  is required");
         }
-        if(otp == null || otp.matches("\\d{6}")){
-            throw new IllegalArgumentException(" A valid Otp number is required");
+        if (otp == null || !otp.matches("\\d{6}")) {
+            throw new IllegalArgumentException("A valid OTP is required");
         }
         logger.info("INSURGUARD SIMULATED SMS SERVICE");
         logger.info("Recipient: " + phoneNumber);
