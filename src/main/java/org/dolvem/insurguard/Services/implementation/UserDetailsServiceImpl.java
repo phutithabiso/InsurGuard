@@ -1,5 +1,6 @@
 package org.dolvem.insurguard.Services.implementation;
 
+import lombok.NoArgsConstructor;
 import org.dolvem.insurguard.Entity.*;
 import org.dolvem.insurguard.Entity.Enums.AccountStatus;
 import org.dolvem.insurguard.Entity.Enums.CredentialStatus;
@@ -15,6 +16,7 @@ import java.util.List;
 import java.util.Locale;
 
 @Service
+
 public class UserDetailsServiceImpl implements UserDetailsService {
     private final CustomerCredentialRepository credentialRepository;
     private final CustomerRoleRepository roleRepository;

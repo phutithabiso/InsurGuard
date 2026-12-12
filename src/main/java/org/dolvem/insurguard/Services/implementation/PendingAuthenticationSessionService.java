@@ -41,7 +41,7 @@ public class PendingAuthenticationSessionService {
         }
 
         if (pending.isExpired()) {
-            clear(request);
+            clear(request, customer.getCustomerId());
             return null;
         }
         return pending;
@@ -60,7 +60,7 @@ public class PendingAuthenticationSessionService {
         return updated;
     }
 
-    public void clear(HttpServletRequest request) {
+    public void clear(HttpServletRequest request, UUID customerId) {
         if (request == null) {
             return;
         }
