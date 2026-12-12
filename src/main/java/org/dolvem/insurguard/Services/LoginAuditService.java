@@ -9,7 +9,7 @@ public interface LoginAuditService {
             Customer customer,
             EventType eventType,
             AuditResult result,
-            String sourceIP,
+            String sourceIp,
             String deviceInformation,
             String correlationId
     );
