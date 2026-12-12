@@ -97,6 +97,10 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 
        SecurityContextHolder.clearContext();
 
+        HttpSession existingSession = serverRequest.getSession(false);
+        if (existingSession != null) {
+            existingSession.invalidate();
+        }
         CustomerCredential credential = credentialRepository
                 .findByLoginEmail(email).orElse(null);
 
