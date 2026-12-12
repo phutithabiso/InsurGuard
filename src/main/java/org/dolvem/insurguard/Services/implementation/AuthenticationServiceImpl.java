@@ -433,7 +433,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
             HttpServletRequest request,
             HttpServletResponse response
     ) {
-        HttpSession session = request.getSession(true);
+        request.getSession(true);
         request.changeSessionId();
 
         SecurityContext context = SecurityContextHolder.createEmptyContext();
