@@ -318,12 +318,13 @@ public class AuthenticationServiceImpl implements AuthenticationService {
             throw new IllegalArgumentException("The selected MFA method is not supported");
         }
 
-        // Use the service instead of a non-existent local method
-        MfaLoginChallenge challenge = mfaLoginChallengeService.create(
-                customer,
-                mfaCredential
-        );
 
+        MfaLoginChallenge challenge =
+                mfaLoginChallengeService.createMfaLoginChallenge(
+                        null,
+                        customer,
+                        mfaCredential
+                );
         pendingSessionService.attachChallenge(serverRequest, challenge.getChallengeId());
 
         if (mfaCredential.getMethod() == MfaMethod.EMAIL

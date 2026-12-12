@@ -41,7 +41,7 @@ public class PendingAuthenticationSessionService {
         }
 
         if (pending.isExpired()) {
-            clear(request, customer.getCustomerId());
+            clear(request);
             return null;
         }
         return pending;
@@ -60,14 +60,26 @@ public class PendingAuthenticationSessionService {
         return updated;
     }
 
-    public void clear(HttpServletRequest request, UUID customerId) {
+    public void clear(HttpServletRequest request) {
         if (request == null) {
             return;
         }
 
         HttpSession session = request.getSession(false);
+
         if (session != null) {
-            session.removeAttribute(PENDING_AUTHENTICATION_ATTRIBUTE);
+            session.removeAttribute(
+                    PENDING_AUTHENTICATION_ATTRIBUTE
+            );
         }
     }
+
+    // Temporary compatibility method for existing callers.
+    public void clear(
+            HttpServletRequest request,
+            UUID customerId
+    ) {
+        clear(request);
+    }
+
 }
