@@ -34,37 +34,49 @@ public class MfaLoginChallengeServiceImpl  implements MfaLoginChallengeService {
         this.repository = repository;
     }
 
-//    @Override
-//    @Transactional
-//    public MfaLoginChallenge createMfaLoginChallenge(MfaLoginChallenge MfaLoginChallenge, Customer customer, MfaCredential mfaCredential) {
-//       if(customer == null || mfaCredential == null) {
-//           throw  new IllegalArgumentException("Customer and/or mfaCredential are required");
-//       }
-//        if (customer.getCustomerId() == null ||
-//                mfaCredential.getCustomer() == null ||
-//                !Objects.equals(
-//                        customer.getCustomerId(),
-//                        mfaCredential.getCustomer().getCustomerId()
-//                )) {
-//
-//            throw new IllegalArgumentException(
-//                    "MFA credential does not belong to this customer"
-//            );
-//        }
-//       if(!mfaCredential.isEnabled()){
-//           throw  new IllegalArgumentException("Mfa Credential is not enabled");
-//       }
-//       Instant now = Instant.now();
-//
-//       MfaLoginChallenge challenge = new MfaLoginChallenge();
-//       challenge.setCustomer( customer );
-//       challenge.setMfaCredential(mfaCredential);
-//       challenge.setCreateAt(now);
-//       challenge.setExpiresAt(now.plus(CHALLENGE_TIMEOUT_MILLIS, ChronoUnit.MINUTES));
-//       challenge.setFailedAttempts(0);
-//       challenge.setConsumeAt(null);
-//        return repository.save(challenge);
-//    }
+    @Override
+    @Transactional
+    public MfaLoginChallenge createMfaLoginChallenge(
+            Customer customer,
+            MfaCredential mfaCredential
+    ) {
+        if (customer == null || mfaCredential == null) {
+            throw new IllegalArgumentException(
+                    "Customer and MFA credential are required"
+            );
+        }
+
+        if (customer.getCustomerId() == null
+                || mfaCredential.getCustomer() == null
+                || !Objects.equals(
+                customer.getCustomerId(),
+                mfaCredential.getCustomer().getCustomerId()
+        )) {
+            throw new IllegalArgumentException(
+                    "MFA credential does not belong to this customer"
+            );
+        }
+
+        if (!mfaCredential.isEnabled()) {
+            throw new IllegalArgumentException(
+                    "MFA credential is not enabled"
+            );
+        }
+
+        Instant now = Instant.now();
+
+        MfaLoginChallenge challenge = new MfaLoginChallenge();
+        challenge.setCustomer(customer);
+        challenge.setMfaCredential(mfaCredential);
+        challenge.setCreateAt(now);
+        challenge.setExpiresAt(
+                now.plus( CHALLENGE_TIMEOUT_MILLIS, ChronoUnit.MINUTES)
+        );
+        challenge.setFailedAttempts(0);
+        challenge.setConsumeAt(null);
+
+        return repository.save(challenge);
+    }
 
 
     @Override
