@@ -8,7 +8,7 @@ import java.util.UUID;
 
 public interface MfaLoginChallengeService {
     MfaLoginChallenge createMfaLoginChallenge(
-            MfaLoginChallenge mfaLoginChallenge,
+           // MfaLoginChallenge mfaLoginChallenge,
             Customer customer,
             MfaCredential mfaCredential);
 

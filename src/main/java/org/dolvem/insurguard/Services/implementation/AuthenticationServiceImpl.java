@@ -341,7 +341,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 
         MfaLoginChallenge challenge =
                 mfaLoginChallengeService.createMfaLoginChallenge(
-                        null,
+                      // null,
                         customer,
                         mfaCredential
                 );
