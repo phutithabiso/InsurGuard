@@ -9,7 +9,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
-public interface LoginAuditEventRepository extends JpaRepository<LoginAuditEvent, UUID> {
+public interface LoginAuditEventRepository extends JpaRepository<LoginAuditEvent,Long> {
     List<LoginAuditEvent> findByCustomerCustomerId(UUID customerId);
     List<LoginAuditEvent> findAllByEventType(EventType eventType);
     List<LoginAuditEvent> findAllByResult(AuditResult auditResult);

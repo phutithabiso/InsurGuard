@@ -121,19 +121,40 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         }
         Customer customer = credential.getCustomer();
 
-        pendingSessionService.clear(serverRequest, customer.getCustomerId());
+        pendingSessionService.clear(serverRequest);
 
-        List<MfaCredential> enabledMethods = mfaCredentialRepository.
-                findAllByCustomerCustomerIdAndEnabledTrue(
-                        customer.getCustomerId())
-                .stream()
-                .filter(method-> method.getMethod() != null)
-                .filter( method ->
-                        method.getMethod() !=  MfaMethod.PASSKEY)
+
+        List<MfaCredential> enabledCredentials =
+                mfaCredentialRepository.findAllByCustomerCustomerIdAndEnabledTrue(
+                        customer.getCustomerId()
+                );
+
+        boolean hasInvalidConfiguration = enabledCredentials.stream()
+                .anyMatch(method -> method.getMethod() == null);
+
+        if (hasInvalidConfiguration) {
+            throw new IllegalStateException(
+                    "Your MFA configuration is incomplete. Please contact support."
+            );
+        }
+
+        List<MfaCredential> supportedMethods = enabledCredentials.stream()
+                .filter(method -> method.getMethod() != MfaMethod.PASSKEY)
                 .toList();
-        if(!enabledMethods.isEmpty()) {
-            pendingSessionService.clear(serverRequest, customer.getCustomerId());
-            List<MfaMethodOptionResponse> options = enabledMethods.stream()
+
+        if (!enabledCredentials.isEmpty() && supportedMethods.isEmpty()) {
+            throw new IllegalStateException(
+                    "Your configured MFA method is not currently supported. Please contact support."
+            );
+        }
+
+        if (!supportedMethods.isEmpty()) {
+            pendingSessionService.create(
+                    serverRequest,
+                    customer.getCustomerId()
+            );
+
+            List<MfaMethodOptionResponse> options = supportedMethods.stream()
                     .map(method -> toMfaOption(method, credential))
                     .toList();
 
@@ -170,8 +191,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     @Transactional
     public AuthenticationResponse completeMfaLogin(MfaVerificationRequest request, HttpServletRequest serverRequest, HttpServletResponse serverResponse) {
         if (request == null || request.challengeId() == null) {
-            throw new IllegalArgumentException("" +
-                    "MFA Verification information is required");
+            throw new IllegalArgumentException("MFA Verification information is required");
         }
         PendingAuthentication pending = pendingSessionService.getValid(serverRequest);
 
@@ -414,14 +434,10 @@ public class AuthenticationServiceImpl implements AuthenticationService {
             HttpServletResponse response
     ) {
         HttpSession session = request.getSession(true);
-
         request.changeSessionId();
 
-        SecurityContext context =
-                SecurityContextHolder.createEmptyContext();
-
+        SecurityContext context = SecurityContextHolder.createEmptyContext();
         context.setAuthentication(authentication);
-
         SecurityContextHolder.setContext(context);
 
         securityContextRepository.saveContext(
