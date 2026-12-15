@@ -75,7 +75,7 @@ public class CustomerServiceImpl implements CustomerService {
         credential.setCredentialStatus(CredentialStatus.ACTIVE);
         credential.setCreated_at(now);
         credential.setPasswordResetRequired(false);
-        credential.setUpdated_at(now);
+        credential.setCreated_at(now);
         credential.setUpdated_at(now);
 
         //save credential

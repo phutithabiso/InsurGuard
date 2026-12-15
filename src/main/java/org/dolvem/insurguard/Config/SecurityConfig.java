@@ -3,6 +3,7 @@ package org.dolvem.insurguard.Config;
 import org.dolvem.insurguard.Services.implementation.UserDetailsServiceImpl;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -49,6 +50,7 @@ public class SecurityConfig {
     // To persist authentication in the HTTP session
     @Bean
     public SecurityContextRepository securityContextRepository() {
+
         return new HttpSessionSecurityContextRepository();
     }
     // SecurityFilterChain to determine  which HTTP request are public
@@ -61,11 +63,18 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
+                        // public customer register endpoint
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/v1/customer/register"
+                        )
+                        .permitAll()
                         // public authentication endpoint
                         .requestMatchers(
-                                "/api/auth/register",
-                                "/api/auth/login",
-                                "/api/auth/mfa/verify",
+                                HttpMethod.POST,
+                                "/api/v1/auth/login",
+                                "/api/v1/auth/mfa/select",
+                                "/api/v1/auth/mfa/verify",
                                 "/api/auth/password/forgot",
                                 "/api/auth/password/reset"
 
