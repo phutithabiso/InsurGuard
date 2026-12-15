@@ -18,7 +18,11 @@ import java.util.UUID;
                 @UniqueConstraint(
                         name = "uk_email_verification_token_hash",
                         columnNames = "token_hash"
-                )
+                ),
+                @UniqueConstraint(
+                name = "uk_email_verification_credential",
+                columnNames = "credential_id"
+        )
         },
         indexes = {
                 @Index(
