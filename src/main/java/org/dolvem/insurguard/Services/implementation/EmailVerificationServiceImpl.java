@@ -103,7 +103,7 @@ public class EmailVerificationServiceImpl
         String tokenHash = tokenService.hashToken(rawToken);
 
         EmailVerificationToken verificationToken =
-                tokenRepository.findByTokenHash(tokenHash)
+                tokenRepository.findByTokenHashForUpdate(tokenHash)
                         .orElseThrow(() -> new IllegalArgumentException(
                                 "Invalid or expired verification link"
                         ));

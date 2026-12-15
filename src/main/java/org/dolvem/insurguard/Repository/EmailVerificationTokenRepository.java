@@ -23,7 +23,7 @@ public interface EmailVerificationTokenRepository extends JpaRepository<EmailVer
             FROM EmailVerificationToken token
             WHERE token.tokenHash = :tokenHash
             """)
-    Optional<EmailVerificationToken> findByTokenHash(
+    Optional<EmailVerificationToken> findByTokenHashForUpdate(
             @Param("tokenHash") String tokenHash);
 
     void deleteAllByCustomerCredential(
