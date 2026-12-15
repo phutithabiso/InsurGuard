@@ -16,25 +16,22 @@ public class EmailServiceImpl implements EmailService {
 
     @Override
     public void sendMfaOtp(String email, String otp) {
-         if( email == null | email.isBlank() ){
-             throw new IllegalArgumentException("Recipient email address is required");
-
-         }
+        if (email == null || email.isBlank()) {
+            throw new IllegalArgumentException("Recipient email address is required");
+        }
          if(otp == null || !otp.matches("\\d{6}")){
-             throw new IllegalArgumentException("A vaild six-digits OTP number is required");
+             throw new IllegalArgumentException("A valid six-digits OTP number is required");
          }
          SimpleMailMessage message = new SimpleMailMessage();
-         message.setTo(email);
+         message.setTo(email.trim());
          message.setSubject("InsureGuard - Your verification code");
 
         message.setText("Hello,\n\n"
-                +" Your InsureGuard verification code is:" + otp + "\n\n"
-                +" Enter this code to complete your sign");
-        try{
-            mailSender.send(message);
-    } catch (MailException e) {
-            throw new IllegalArgumentException("Unable to deliver the verification email");
-        }
+                        + "Your InsureGuard verification code is: " + otp
+                        + "\n\nEnter this code to complete your sign-in."
+                        + "\n\nIf you did not request this code, ignore this email.");
+
+        sendMessage(message);
     }
 
     @Override
@@ -58,6 +55,7 @@ public class EmailServiceImpl implements EmailService {
         +"\n\nIf you did not create an InsureGuard account,"
         +"you can ignore this email");
 
+        sendMessage(message);
 
     }
     private void sendMessage(SimpleMailMessage message) {
