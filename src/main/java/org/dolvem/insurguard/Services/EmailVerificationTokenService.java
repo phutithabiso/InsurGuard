@@ -14,7 +14,7 @@ import java.util.HexFormat;
 
 public interface EmailVerificationTokenService {
 
- void senderVerificationEmail(CustomerCredential customerCredential);
- void  verifyEmail(String rawToken);
+    String generateRawToken();
+    String hashToken(String rawToken);
 
 }
