@@ -10,6 +10,7 @@ import lombok.Setter;
 import org.dolvem.insurguard.Entity.Enums.AccountStatus;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.UUID;
 
 @Entity
@@ -27,13 +28,53 @@ public class Customer {
     @Size(min = 2, max = 120, message = "First Name must contain 2 to 120 character")
     private String fullName;
 
+    @Column(name = "date_of_birth")
+    private LocalDate dateOfBirth;
+
+    @Size(max = 30)
+    @Column(name = "gender", length = 30)
+    private String gender;
+
     @NotNull(message = "Phone Number is required")
     @Column(name="phone_number", nullable = false, length = 20)
     private String phoneNumber;
 
+    @Size(max = 20)
+    @Column(name = "alternative_phone", length = 20)
+    private String alternativePhone;
+
+    // Residential address
+
+    @Size(max = 255)
+    @Column(name = "street_address", length = 255)
+    private String streetAddress;
+
+    @Size(max = 100)
+    @Column(name = "suburb", length = 100)
+    private String suburb;
+
+    @Size(max = 100)
+    @Column(name = "city", length = 100)
+    private String city;
+
+    @Size(max = 100)
+    @Column(name = "province", length = 100)
+    private String province;
+
+    @Size(max = 20)
+    @Column(name = "postal_code", length = 20)
+    private String postalCode;
+
+    @Size(max = 100)
+    @Column(name = "country", length = 100)
+    private String country;
+
+    // Account information
     @Enumerated(EnumType.STRING)
     @Column(name = "account_status", nullable = false,length = 30)
     private AccountStatus accountStatus;
+
+
 
     @Column(name = "created_at", updatable = false, nullable = false)
     private Instant created_at;

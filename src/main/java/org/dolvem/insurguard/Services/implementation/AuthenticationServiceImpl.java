@@ -451,6 +451,13 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         );
     }
     private AuthenticationResponse authenticatedResponse(Customer customer) {
+
+        CustomerCredential credential = credentialRepository
+                .findByCustomerCustomerId(customer.getCustomerId())
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Customer login credentials were not found"
+                ));
+
         return new AuthenticationResponse(
                 true,
                 false,
@@ -458,12 +465,20 @@ public class AuthenticationServiceImpl implements AuthenticationService {
                 new CustomerResponse(
                         customer.getCustomerId(),
                         customer.getFullName(),
-                        credentialRepository.findByCustomerCustomerId(customer.getCustomerId())
-                                .map(CustomerCredential::getLoginEmail)
-                                .orElse(null),
+                        customer.getDateOfBirth(),
+                        customer.getGender(),
+                        credential.getLoginEmail(),
                         customer.getPhoneNumber(),
+                        customer.getAlternativePhone(),
+                        customer.getStreetAddress(),
+                        customer.getSuburb(),
+                        customer.getCity(),
+                        customer.getProvince(),
+                        customer.getPostalCode(),
+                        customer.getCountry(),
                         customer.getAccountStatus(),
-                        customer.getCreated_at()
+                        customer.getCreated_at(),
+                        customer.getUpdated_at()
                 ),
                 null,
                 List.of()

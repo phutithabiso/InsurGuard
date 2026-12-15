@@ -12,14 +12,17 @@ import java.util.UUID;
 @Repository
 public interface LoginAuditEventRepository extends JpaRepository<LoginAuditEvent,Long> {
     List<LoginAuditEvent> findByCustomerCustomerId(UUID customerId);
+
     List<LoginAuditEvent> findAllByEventType(EventType eventType);
+
     List<LoginAuditEvent> findAllByResult(AuditResult auditResult);
-    List<LoginAuditEvent> findAllByCustomerIdAndEventType(
+
+    List<LoginAuditEvent> findAllByCustomer_CustomerIdAndEventType(
             UUID customerId,
             EventType eventType);
+
     List<LoginAuditEvent> findAllByEventTimeBetween(
             Instant startTime,
             Instant endTime
     );
-
 }
