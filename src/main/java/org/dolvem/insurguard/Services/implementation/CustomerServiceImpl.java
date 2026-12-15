@@ -13,6 +13,7 @@ import org.dolvem.insurguard.Repository.CustomerCredentialRepository;
 import org.dolvem.insurguard.Repository.CustomerRepository;
 import org.dolvem.insurguard.Repository.CustomerRoleRepository;
 import org.dolvem.insurguard.Services.CustomerService;
+import org.dolvem.insurguard.Services.EmailVerificationService;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -30,15 +31,17 @@ public class CustomerServiceImpl implements CustomerService {
     private final CustomerCredentialRepository credentialRepository;
     private final CustomerRoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
+    private final EmailVerificationService emailVerificationService;
 
     public CustomerServiceImpl(CustomerRepository customerRepository,
                                CustomerCredentialRepository credentialRepository,
                                CustomerRoleRepository roleRepository,
-                               PasswordEncoder passwordEncoder) {
+                               PasswordEncoder passwordEncoder, EmailVerificationService emailVerificationService) {
         this.customerRepository = customerRepository;
         this.credentialRepository = credentialRepository;
         this.roleRepository = roleRepository;
         this.passwordEncoder = passwordEncoder;
+        this.emailVerificationService = emailVerificationService;
     }
 
     @Override
@@ -58,7 +61,7 @@ public class CustomerServiceImpl implements CustomerService {
         customer.setFullName(request.fullName().trim());
         customer.setPhoneNumber(request.phoneNumber() == null
                 ? null : request.phoneNumber().trim());
-        customer.setAccountStatus(AccountStatus.ACTIVE);
+        customer.setAccountStatus(AccountStatus.PENDING);
         customer.setCreated_at(now);
         customer.setUpdated_at(now);
 
@@ -72,7 +75,7 @@ public class CustomerServiceImpl implements CustomerService {
 
         // we have to hash the password
         credential.setPasswordHash(passwordEncoder.encode(request.password()));
-        credential.setCredentialStatus(CredentialStatus.ACTIVE);
+        credential.setCredentialStatus(CredentialStatus.PENDING_VERIFICATION);
         credential.setCreated_at(now);
         credential.setPasswordResetRequired(false);
         credential.setCreated_at(now);
@@ -86,6 +89,8 @@ public class CustomerServiceImpl implements CustomerService {
         customerRole.setCustomer(savedCustomer);
         customerRole.setRoleName(RoleName.CUSTOMER);
         roleRepository.save(customerRole);
+        // Send the customer an email verification link.
+        emailVerificationService.sendVerificationEmail(savedCredential);
 
         return toCustomerResponse(savedCustomer,savedCredential);
     }
