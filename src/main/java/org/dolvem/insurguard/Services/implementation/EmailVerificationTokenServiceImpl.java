@@ -1,6 +1,7 @@
 package org.dolvem.insurguard.Services.implementation;
 
 import org.dolvem.insurguard.Services.EmailVerificationTokenService;
+import org.springframework.stereotype.Service;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -8,7 +9,7 @@ import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.HexFormat;
-
+@Service
 public class EmailVerificationTokenServiceImpl  implements EmailVerificationTokenService {
     private static final int TOKEN_BYTE_LENGTH = 32;
     private static final SecureRandom random = new SecureRandom();
