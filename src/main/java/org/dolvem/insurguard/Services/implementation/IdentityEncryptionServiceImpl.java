@@ -24,8 +24,8 @@ public class IdentityEncryptionServiceImpl implements IdentityEncryptionService 
     private final SecureRandom secureRandom = new SecureRandom();
 
     public IdentityEncryptionServiceImpl(
-            @Value("${INSURGUARD_IDENTITY_ENCRYPTION_KEY}")
-            String encodedKey, SecretKeySpec secretKey) {
+            @Value("${app.security.identity.encryption-key}")
+            String encodedKey) {
         byte[] key = Base64.getDecoder().decode(encodedKey);
 
         if (key.length != KEY_LENGTH) {
