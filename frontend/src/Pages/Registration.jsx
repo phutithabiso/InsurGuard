@@ -1,132 +1,146 @@
 
 import { useState } from "react";
+import { FormProvider, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+
+import RegistrationStepOne from "../Component/RegisterStepOne";
+import { personalDetailsSchema } from "../Schema/registerSchema";
 
 const registrationSteps = [
-    {
-        id: 1,
-        title: "Personal Details",
-        description: "Tell us about yourself.",
-    },
-    {
-        id: 2,
-        title: "Contact Information",
-        description: "How can we reach you?",
-    },
-    {
-        id: 3,
-        title: "Identity Information",
-        description: "Provide your identity details.",
-    },
-    {
-        id: 4,
-        title: "Create Account",
-        description: "Secure your InsureGuard account.",
-    },
+    "Personal & Contact Details",
+    "Residential Address",
+    "Identity Information",
+    "Account Credentials",
 ];
 
-function Registration() {
+function RegisterPage() {
     const [currentStep, setCurrentStep] = useState(1);
 
-    const totalSteps = registrationSteps.length;
-    const currentStepDetails = registrationSteps[currentStep - 1];
-    const progress = (currentStep / totalSteps) * 100;
+    const methods = useForm({
+        resolver: zodResolver(personalDetailsSchema),
+        mode: "onTouched",
+        defaultValues: {
+            fullName: "",
+            dateOfBirth: "",
+            gender: "",
+            email: "",
+            phoneNumber: "",
+            alternativePhone: "",
+        },
+    });
 
-    function handleNext() {
-        if (currentStep < totalSteps) {
-            setCurrentStep((previousStep) => previousStep + 1);
+    const progress = (currentStep / registrationSteps.length) * 100;
+
+    const handleNext = async () => {
+        if (currentStep === 1) {
+            const isStepValid = await methods.trigger([
+                "fullName",
+                "dateOfBirth",
+                "gender",
+                "email",
+                "phoneNumber",
+                "alternativePhone",
+            ]);
+
+            if (!isStepValid) {
+                return;
+            }
         }
-    }
 
-    function handleBack() {
+        if (currentStep < registrationSteps.length) {
+            setCurrentStep((step) => step + 1);
+        }
+    };
+
+    const handleBack = () => {
         if (currentStep > 1) {
-            setCurrentStep((previousStep) => previousStep - 1);
+            setCurrentStep((step) => step - 1);
         }
-    }
+    };
+
+    const handleFormSubmit = (event) => {
+        event.preventDefault();
+    };
 
     return (
-        <main className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
-            <section className="w-full max-w-3xl rounded-2xl bg-white p-8 shadow-lg">
+        <FormProvider {...methods}>
+            <div className="min-h-screen bg-[#F4F6F8] px-4 py-10">
+                <div className="mx-auto max-w-3xl">
+                    <div className="mb-8 text-center">
+                        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[#174C68]">
+                            InsureGuard
+                        </p>
 
-                <div className="mb-8">
-                    <h1 className="text-3xl font-bold text-slate-900">
-                        Create Your Account
-                    </h1>
+                        <h1 className="mt-3 text-3xl font-bold text-[#102A43]">
+                            Create your account
+                        </h1>
 
-                    <p className="mt-2 text-slate-500">
-                        Join InsureGuard and protect what moves you.
-                    </p>
-                </div>
-
-                {/* Progress Indicator */}
-
-                <div className="mb-8">
-                    <div className="mb-3 flex justify-between text-sm">
-            <span className="font-semibold text-slate-700">
-              Step {currentStep} of {totalSteps}
-            </span>
-
-                        <span className="text-slate-500">
-              {Math.round(progress)}% completed
-            </span>
+                        <p className="mt-2 text-sm text-gray-600">
+                            Complete the steps below to register.
+                        </p>
                     </div>
 
-                    <div className="h-2 w-full rounded-full bg-slate-200">
-                        <div
-                            className="h-2 rounded-full bg-amber-500 transition-all duration-300"
-                            style={{ width: `${progress}%` }}
-                        />
+                    <div className="mb-8">
+                        <div className="mb-3 flex items-center justify-between gap-4">
+              <span className="text-sm font-medium text-[#102A43]">
+                Step {currentStep} of {registrationSteps.length}
+              </span>
+
+                            <span className="text-sm text-gray-500">
+                {registrationSteps[currentStep - 1]}
+              </span>
+                        </div>
+
+                        <div className="h-2 overflow-hidden rounded-full bg-gray-200">
+                            <div
+                                className="h-full rounded-full bg-[#D9B66F] transition-all duration-300"
+                                style={{ width: `${progress}%` }}
+                            />
+                        </div>
                     </div>
-                </div>
 
-                {/* Current Step */}
-
-                <div className="min-h-48">
-                    <h2 className="text-xl font-semibold text-slate-900">
-                        {currentStepDetails.title}
-                    </h2>
-
-                    <p className="mt-2 text-slate-500">
-                        {currentStepDetails.description}
-                    </p>
-
-                    <p className="mt-6 rounded-lg bg-slate-50 p-5 text-sm text-slate-600">
-                        Registration form fields for this step will be implemented next.
-                    </p>
-                </div>
-
-                {/* Navigation */}
-
-                <div className="mt-8 flex items-center justify-between">
-
-                    <button
-                        type="button"
-                        onClick={handleBack}
-                        disabled={currentStep === 1}
-                        className="rounded-lg border border-slate-300 px-6 py-3
-              font-medium text-slate-700
-              hover:bg-slate-100
-              disabled:cursor-not-allowed disabled:opacity-40"
+                    <form
+                        onSubmit={handleFormSubmit}
+                        className="rounded-2xl bg-white p-6 shadow-sm sm:p-8"
                     >
-                        Back
-                    </button>
+                        {currentStep === 1 && <RegistrationStepOne />}
 
-                    <button
-                        type="button"
-                        onClick={handleNext}
-                        disabled={currentStep === totalSteps}
-                        className="rounded-lg bg-slate-900 px-6 py-3
-              font-medium text-white
-              hover:bg-slate-800
-              disabled:cursor-not-allowed disabled:opacity-40"
-                    >
-                        Next Step
-                    </button>
+                        {currentStep > 1 && (
+                            <div className="py-12 text-center">
+                                <h2 className="text-xl font-semibold text-[#102A43]">
+                                    {registrationSteps[currentStep - 1]}
+                                </h2>
 
+                                <p className="mt-2 text-sm text-gray-500">
+                                    This registration step has not been implemented yet.
+                                </p>
+                            </div>
+                        )}
+
+                        <div className="mt-8 flex items-center justify-between border-t border-gray-100 pt-6">
+                            <button
+                                type="button"
+                                onClick={handleBack}
+                                disabled={currentStep === 1}
+                                className="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+                            >
+                                Back
+                            </button>
+
+                            <button
+                                type="button"
+                                onClick={handleNext}
+                                disabled={currentStep === registrationSteps.length}
+                                className="rounded-lg bg-[#102A43] px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-[#174C68] disabled:cursor-not-allowed disabled:opacity-40"
+                            >
+                                Continue
+                            </button>
+                        </div>
+                    </form>
                 </div>
-
-            </section>
-        </main>
+            </div>
+        </FormProvider>
     );
 }
 
-export default Registration;
+export default RegisterPage;
