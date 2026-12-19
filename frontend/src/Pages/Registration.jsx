@@ -1,16 +1,18 @@
-
 import { useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+
+import image from "../assets/logo for InsureGuard.png";
+import vehicles from "../assets/img-bg.jpeg";
 
 import RegistrationStepOne from "../Component/RegisterStepOne";
 import { personalDetailsSchema } from "../Schema/registerSchema";
 
 const registrationSteps = [
-    "Personal & Contact Details",
-    "Residential Address",
-    "Identity Information",
-    "Account Credentials",
+    { id: 1, label: "Personal Details" },
+    { id: 2, label: "Address" },
+    { id: 3, label: "Identity" },
+    { id: 4, label: "Security" },
 ];
 
 function RegisterPage() {
@@ -29,11 +31,9 @@ function RegisterPage() {
         },
     });
 
-    const progress = (currentStep / registrationSteps.length) * 100;
-
     const handleNext = async () => {
         if (currentStep === 1) {
-            const isStepValid = await methods.trigger([
+            const valid = await methods.trigger([
                 "fullName",
                 "dateOfBirth",
                 "gender",
@@ -42,103 +42,246 @@ function RegisterPage() {
                 "alternativePhone",
             ]);
 
-            if (!isStepValid) {
-                return;
-            }
+            if (!valid) return;
         }
 
-        if (currentStep < registrationSteps.length) {
-            setCurrentStep((step) => step + 1);
-        }
+        setCurrentStep((step) =>
+            Math.min(step + 1, registrationSteps.length)
+        );
     };
 
     const handleBack = () => {
-        if (currentStep > 1) {
-            setCurrentStep((step) => step - 1);
-        }
+        setCurrentStep((step) => Math.max(step - 1, 1));
     };
 
-    const handleFormSubmit = (event) => {
-        event.preventDefault();
+    const onSubmit = (data) => {
+        console.log("Registration data:", data);
     };
+
+    const isLastStep = currentStep === registrationSteps.length;
 
     return (
         <FormProvider {...methods}>
-            <div className="min-h-screen bg-[#F4F6F8] px-4 py-10">
-                <div className="mx-auto max-w-3xl">
-                    <div className="mb-8 text-center">
-                        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[#174C68]">
-                            InsureGuard
-                        </p>
+            <main className="relative isolate flex min-h-screen items-center justify-center overflow-hidden px-4 py-8 sm:px-8">
+                {/* FULL-PAGE VEHICLE BACKGROUND (VALID Z-INDEX + CRISP RENDERING) */}
+                <img
+                    src={vehicles}
+                    alt=""
+                    aria-hidden="true"
+                    decoding="async"
+                    fetchPriority="high"
+                    className="pointer-events-none fixed  h-full w-full object-cover object-center [image-rendering:-webkit-optimize-contrast]"
+                />
 
-                        <h1 className="mt-3 text-3xl font-bold text-[#102A43]">
-                            Create your account
-                        </h1>
-
-                        <p className="mt-2 text-sm text-gray-600">
-                            Complete the steps below to register.
-                        </p>
-                    </div>
-
-                    <div className="mb-8">
-                        <div className="mb-3 flex items-center justify-between gap-4">
-              <span className="text-sm font-medium text-[#102A43]">
-                Step {currentStep} of {registrationSteps.length}
-              </span>
-
-                            <span className="text-sm text-gray-500">
-                {registrationSteps[currentStep - 1]}
-              </span>
-                        </div>
-
-                        <div className="h-2 overflow-hidden rounded-full bg-gray-200">
-                            <div
-                                className="h-full rounded-full bg-[#D9B66F] transition-all duration-300"
-                                style={{ width: `${progress}%` }}
+                {/* MAIN REGISTRATION CARD */}
+                <div className="relative  mx-auto grid w-full max-w-6xl overflow-hidden rounded-3xl  bg-gray shadow-300 backdrop-blur-md lg:min-h-[720px] lg:grid-cols-[0.95fr_1.3fr]">
+                    {/* LEFT BRANDING PANEL */}
+                    <aside className="relative flex flex-col justify-between overflow-hidden border-b border-white/60 bg-white/40 p-8 text-blue-700 sm:p-10 lg:border-b-0 lg:border-r">
+                        {/* TOP: LOGO + BADGE */}
+                        <div className="relative flex items-center justify-between gap-4">
+                            <img
+                                src={image}
+                                alt="InsureGuard logo"
+                                className="h-50 w-120 object-contain  "
                             />
                         </div>
-                    </div>
 
-                    <form
-                        onSubmit={handleFormSubmit}
-                        className="rounded-2xl bg-white p-6 shadow-sm sm:p-8"
-                    >
-                        {currentStep === 1 && <RegistrationStepOne />}
+                        {/* MIDDLE: HEADLINE + BENEFITS */}
+                        <div className="relative z-10 my-10">
+                            <h1 className="text-3xl font-bold leading-tight tracking-tight text-black sm:text-4xl">
+                                Get insured and
+                                <span className="block text-blue-700">
+                                    drive with confidence.
+                                </span>
+                            </h1>
 
-                        {currentStep > 1 && (
-                            <div className="py-12 text-center">
-                                <h2 className="text-xl font-semibold text-[#102A43]">
-                                    {registrationSteps[currentStep - 1]}
-                                </h2>
+                            <p className="mt-4 max-w-sm text-sm font-medium leading-6 text-black">
+                                Create your InsureGuard account in a few quick
+                                steps to manage your vehicles, policies, and
+                                claims from one place.
+                            </p>
 
-                                <p className="mt-2 text-sm text-gray-500">
-                                    This registration step has not been implemented yet.
-                                </p>
+                            {/* TRUST FEATURES */}
+                            <div className="mt-7 grid gap-3">
+                                {[
+                                    {
+                                        title: "Fast Registration",
+                                        desc: "Complete your profile in under 3 minutes",
+                                    },
+                                    {
+                                        title: "SA ID & Passport Ready",
+                                        desc: "Built for South African drivers and residents",
+                                    },
+                                    {
+                                        title: "MFA Protected",
+                                        desc: "Bank-grade security for your account",
+                                    },
+                                ].map((item) => (
+                                    <div
+                                        key={item.title}
+                                        className="flex items-start gap-3 rounded-xl border border-white/70 bg-white/70 px-3.5 py-3 backdrop-blur-sm"
+                                    >
+                                        <span className=" flex h-5 w-5 shrink-1 items-center justify-center rounded-full bg-blue-700 text-[10px] font-bold text-white">
+                                            ✓
+                                        </span>
+                                        <div>
+                                            <p className="text-sm font-semibold font-bold text-black">
+                                                {item.title}
+                                            </p>
+                                            <p className="text-xs text-black">
+                                                {item.desc}
+                                            </p>
+                                        </div>
+                                    </div>
+                                ))}
                             </div>
-                        )}
-
-                        <div className="mt-8 flex items-center justify-between border-t border-gray-100 pt-6">
-                            <button
-                                type="button"
-                                onClick={handleBack}
-                                disabled={currentStep === 1}
-                                className="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
-                            >
-                                Back
-                            </button>
-
-                            <button
-                                type="button"
-                                onClick={handleNext}
-                                disabled={currentStep === registrationSteps.length}
-                                className="rounded-lg bg-[#102A43] px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-[#174C68] disabled:cursor-not-allowed disabled:opacity-40"
-                            >
-                                Continue
-                            </button>
                         </div>
-                    </form>
+
+                        {/* BOTTOM FOOTER */}
+                        <div className="relative  flex items-center justify-between border-t border-gray-600 pt-4 text-xs font-medium text-black">
+                            <span>
+                                © {new Date().getFullYear()} InsureGuard
+                            </span>
+                            <span className="text-black ">
+                                24/7 Support
+                            </span>
+                        </div>
+                    </aside>
+
+                    {/* RIGHT REGISTRATION PANEL */}
+                    <section className="flex flex-col bg-white px-6 py-9 backdrop-blur-sm sm:px-10 lg:px-12">
+                        {/* STEPPER */}
+                        <div className="mb-10">
+                            <div className="flex items-start">
+                                {registrationSteps.map((step, index) => {
+                                    const completed = step.id < currentStep;
+                                    const active = step.id === currentStep;
+
+                                    return (
+                                        <div
+                                            key={step.id}
+                                            className="flex flex-1 items-center last:flex-none"
+                                        >
+                                            <div className="flex flex-col items-center">
+                                                <div
+                                                    className={`flex h-10 w-10 items-center justify-center rounded-full text-sm font-bold transition-all duration-300 ${
+                                                        completed
+                                                            ? "bg-teal-700 text-white"
+                                                            : active
+                                                                ? "bg-teal-700 text-white ring-4 ring-teal-700/20"
+                                                                : "border border-slate-200 bg-white text-slate-400"
+                                                    }`}
+                                                >
+                                                    {completed ? "✓" : step.id}
+                                                </div>
+                                                <span
+                                                    className={`mt-2 whitespace-nowrap text-xs font-semibold transition-colors ${
+                                                        active || completed
+                                                            ? "text-black"
+                                                            : "text-slate-400"
+                                                    }`}
+                                                >
+                                                    {step.label}
+                                                </span>
+                                            </div>
+
+                                            {index <
+                                                registrationSteps.length -
+                                                1 && (
+                                                    <div className="mx-2 mb-6 h-1 flex-1 overflow-hidden rounded-full bg-slate-200">
+                                                        <div
+                                                            className={`h-full rounded-full bg-teal-700 transition-all duration-300 ${
+                                                                completed
+                                                                    ? "w-full"
+                                                                    : "w-0"
+                                                            }`}
+                                                        />
+                                                    </div>
+                                                )}
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+
+                        {/* FORM CONTENT */}
+                        <form
+                            onSubmit={methods.handleSubmit(onSubmit)}
+                            className="flex flex-1 flex-col"
+                        >
+                            <div className="flex-1">
+                                {currentStep === 1 && <RegistrationStepOne />}
+
+                                {currentStep > 1 && (
+                                    <div className="rounded-2xl border border-dashed border-slate-200 bg-white px-6 py-16 text-center">
+                                        <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-teal-700/10 text-lg font-bold text-teal-700">
+                                            {currentStep}
+                                        </span>
+                                        <h2 className="mt-4 text-2xl font-bold text-[#051B2C]">
+                                            {
+                                                registrationSteps[
+                                                currentStep - 1
+                                                    ].label
+                                            }
+                                        </h2>
+                                        <p className="mx-auto mt-2 max-w-sm text-sm text-slate-500">
+                                            This registration step has not been
+                                            implemented yet.
+                                        </p>
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* NAVIGATION FOOTER */}
+                            <div className=" flex  gap-4 border-t border-slate-200 pt-6 sm:flex-row sm:items-center sm:justify-between">
+                                <p className="text-sm text-slate-500">
+                                    Already have an account?{" "}
+                                    <a
+                                        href="/login"
+                                        className="font-semibold text-teal-700 transition hover:text-blue-700 hover:underline"
+                                    >
+                                        Sign in
+                                    </a>
+                                </p>
+
+                                <div className="flex items-center justify-end gap-3">
+                                    {currentStep > 1 && (
+                                        <button
+                                            type="button"
+                                            onClick={handleBack}
+                                            className="rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-[#051B2C] transition hover:border-slate-400 hover:bg-slate-50"
+                                        >
+                                            ← Back
+                                        </button>
+                                    )}
+
+                                    {isLastStep ? (
+                                        <button
+                                            type="submit"
+                                            className="rounded-xl bg-teal-700 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-teal-700/20 transition hover:bg-teal-900"
+                                        >
+                                            Complete Registration
+                                        </button>
+                                    ) : (
+                                        <button
+                                            type="button"
+                                            onClick={handleNext}
+                                            className="rounded-xl bg-teal-700 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-teal-700/25 transition hover:bg-blue-600"
+                                        >
+                                            Next Step →
+                                        </button>
+                                    )}
+                                </div>
+                            </div>
+                        </form>
+
+                        {/* SUB-FOOTER */}
+                        <p className="mt-6 text-center text-xs text-black">
+                            InsureGuard • Drive Confidently. Live Securely.
+                        </p>
+                    </section>
                 </div>
-            </div>
+            </main>
         </FormProvider>
     );
 }

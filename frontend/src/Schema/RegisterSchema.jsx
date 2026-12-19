@@ -2,7 +2,7 @@
 import { z } from "zod";
 
 // Accept South African local numbers or international E.164 numbers.
-const phoneRegex = /^(?:0\d{9}|\+[1-9]\d{7,14})$/;
+const phoneRegex = /^\+?[0-9\s()-]{7,20}$/;
 
 // Validate date format, calendar validity and future dates.
 const dateOfBirthSchema = z
@@ -36,7 +36,7 @@ export const personalDetailsSchema = z.object({
         .string()
         .trim()
         .min(2, "Full name must contain at least 2 characters.")
-        .max(150, "Full name cannot exceed 150 characters."),
+        .max(120, "Full name cannot exceed 120 characters."),
 
     dateOfBirth: dateOfBirthSchema,
 
