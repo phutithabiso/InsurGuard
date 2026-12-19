@@ -64,19 +64,14 @@ public class EmailServiceImpl implements EmailService {
     public void sendPasswordResetLink(String email, String resetUrl) {
 
         if (email == null || email.isBlank()) {
-            throw new IllegalArgumentException(
-                    "Recipient email address is required"
-            );
+            throw new IllegalArgumentException("Recipient email address is required");
         }
 
         if (resetUrl == null || resetUrl.isBlank()) {
-            throw new IllegalArgumentException(
-                    "Password reset URL is required"
-            );
+            throw new IllegalArgumentException("Password reset URL is required");
         }
 
         SimpleMailMessage message = new SimpleMailMessage();
-
         message.setTo(email.trim());
         message.setSubject("InsureGuard - Password Reset");
 
