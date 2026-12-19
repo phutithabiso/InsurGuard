@@ -196,6 +196,24 @@ export const registrationSchema = personalDetailsSchema
             .trim()
             .min(1, "Nationality is required.")
             .max(100, "Nationality cannot exceed 100 characters."),
+
+        // STEP 4: Account Security
+        password: z
+            .string()
+            .min(12, "Password must contain at least 12 characters.")
+            .max(128, "Password cannot exceed 128 characters."),
+
+        confirmPassword: z
+            .string()
+            .min(1, "Please confirm your password.")
+            .max(128, "Password cannot exceed 128 characters."),
+
+        mfaMethod: z.enum(
+            ["EMAIL", "AUTHENTICATE_APP"],
+            {
+                error: "Please select an additional verification method.",
+            }
+        ),
     })
     .superRefine((data, ctx) => {
         // APPLICANT AGE ELIGIBILITY
@@ -273,6 +291,14 @@ export const registrationSchema = personalDetailsSchema
                     path: ["issuingCountry"],
                     message:
                         "A South African ID must have South Africa as its issuing country.",
+                });
+            }
+            // PASSWORD CONFIRMATION
+            if (data.password !== data.confirmPassword) {
+                ctx.addIssue({
+                    code: "custom",
+                    path: ["confirmPassword"],
+                    message: "Passwords do not match.",
                 });
             }
         }

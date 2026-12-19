@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -6,11 +6,10 @@ import image from "../assets/logo for InsureGuard.png";
 import vehicles from "../assets/img-bg.jpeg";
 
 import RegistrationStepOne from "../Component/RegisterStepOne";
-import { personalDetailsSchema } from "../Schema/registerSchema";
 import RegisterStepTwo from "../Component/RegisterStepTwo";
-import { registrationSchema } from "../Schema/RegisterSchema";
 import RegisterStepThree from "../Component/RegisterStepThree";
-
+import RegisterStepFour from "../Component/RegisterStepFour";
+import { registrationSchema } from "../Schema/RegisterSchema";
 
 const registrationSteps = [
     { id: 1, label: "Personal Details" },
@@ -19,8 +18,22 @@ const registrationSteps = [
     { id: 4, label: "Security" },
 ];
 
-function RegisterPage() {
+
+function Registration() {
     const [currentStep, setCurrentStep] = useState(1);
+    const [showAdminAccess, setShowAdminAccess] = useState(false);
+
+    const logoClickCount = useRef(0);
+    const logoClickTimeout = useRef(null);
+
+
+    useEffect(() => {
+        return () => {
+            if (logoClickTimeout.current) {
+                clearTimeout(logoClickTimeout.current);
+            }
+        };
+    }, []);
 
     const methods = useForm({
 
@@ -42,10 +55,15 @@ function RegisterPage() {
             country: "",
 
             // STEP 3
-            identity :"",
+            identityType: "",
             identityNumber:"",
             issuingCountry:"",
-            nationality: ""
+            nationality: "",
+
+            // STEP 4
+            password: "",
+            confirmPassword: "",
+            mfaMethod: "",
         },
     });
 
@@ -85,20 +103,51 @@ function RegisterPage() {
 
             if (!valid) return;
         }
+        if (currentStep === 4) {
+            const valid = await methods.trigger([
+                "password",
+                "confirmPassword",
+                "mfaMethod",
+            ]);
+
+            if (!valid) return;
+        }
 
         setCurrentStep((step) =>
             Math.min(step + 1, registrationSteps.length)
         );
+    };
+    const handleLogoClick = () => {
+        // Start the one-minute window on the first click.
+        if (logoClickCount.current === 0) {
+            logoClickTimeout.current = setTimeout(() => {
+                logoClickCount.current = 0;
+                logoClickTimeout.current = null;
+            }, 60 * 1000);
+        }
+
+        logoClickCount.current += 1;
+
+        // Reveal administrator access after 20 clicks.
+        if (logoClickCount.current === 20) {
+            clearTimeout(logoClickTimeout.current);
+
+            logoClickCount.current = 0;
+            logoClickTimeout.current = null;
+
+            setShowAdminAccess(true);
+        }
     };
 
     const handleBack = () => {
         setCurrentStep((step) => Math.max(step - 1, 1));
     };
 
-    const onSubmit = (data) => {
-        console.log("Registration data:", data);
-    };
+    const onSubmit = async (data) => {
+        console.log("Registration form validated successfully.");
 
+        // API integration will follow.
+    };
     const isLastStep = currentStep === registrationSteps.length;
 
     return (
@@ -120,11 +169,26 @@ function RegisterPage() {
                     <aside className="relative flex flex-col justify-between overflow-hidden border-b border-white/60 bg-white/40 p-8 text-blue-700 sm:p-10 lg:border-b-0 lg:border-r">
                         {/* TOP: LOGO + BADGE */}
                         <div className="relative flex items-center justify-between gap-4">
-                            <img
-                                src={image}
-                                alt="InsureGuard logo"
-                                className="h-50 w-120 object-contain  "
-                            />
+                            <button
+                                type="button"
+                                onClick={handleLogoClick}
+                                aria-label="InsureGuard logo"
+                                className="cursor-pointer"
+                            >
+                                <img
+                                    src={image}
+                                    alt="InsureGuard logo"
+                                    className="h-50 w-120 object-contain"
+                                />
+                            </button>
+                            {showAdminAccess && (
+                                <a
+                                    href="/admin/login"
+                                    className="mt-4 inline-block rounded-lg bg-gray-900 px-5 py-2 text-sm font-semibold text-white hover:bg-gray-700"
+                                >
+                                    Administrator Access
+                                </a>
+                            )}
                         </div>
 
                         {/* MIDDLE: HEADLINE + BENEFITS */}
@@ -257,13 +321,9 @@ function RegisterPage() {
 
                                 {currentStep === 3 && <RegisterStepThree />}
 
-                                {currentStep === 4 && (
-                                    <div>
-                                        <h2>Account Security</h2>
-                                        <p>Security step has not been implemented yet.</p>
-                                    </div>
-                                )}
+                                {currentStep === 4 && <RegisterStepFour />}
                             </div>
+
 
                             {/* NAVIGATION FOOTER */}
                             <div className=" flex  gap-4 border-t border-slate-200 pt-6 sm:flex-row sm:items-center sm:justify-between">
@@ -319,4 +379,4 @@ function RegisterPage() {
     );
 }
 
-export default RegisterPage;
+export default Registration;
