@@ -1,12 +1,29 @@
-1
-import { useFormContext } from "react-hook-form";
 
+import { getAgeEligibility } from "../Schema/RegisterSchema.jsx";
+import { useFormContext } from "react-hook-form";
+import {
+    getCountries,
+    getCountryCallingCode,
+} from "libphonenumber-js";
 function RegisterStepOne() {
     const {
         register,
+        watch,
         formState: { errors },
     } = useFormContext();
+    const dateOfBirth = watch("dateOfBirth");
+    const ageEligibility = getAgeEligibility(dateOfBirth);
+    const regionNames = new Intl.DisplayNames(["en"], {
+        type: "region",
+    });
 
+    const phoneCountries = getCountries()
+        .map((country) => ({
+            code: country,
+            name: regionNames.of(country),
+            callingCode: getCountryCallingCode(country),
+        }))
+        .sort((a, b) => a.name.localeCompare(b.name));
     return (
         <section className="flex flex-col space-y-6">
             <div>
@@ -69,10 +86,21 @@ function RegisterStepOne() {
                         Phone Number <span className="text-red-600">*</span>
                     </label>
 
+                    <select
+                        {...register("phoneCountry")}
+                        aria-label="Phone number country"
+                        className="w-full rounded-lg border border-slate-300 px-4 py-3"
+                    >
+                        {phoneCountries.map((country) => (
+                            <option key={country.code} value={country.code}>
+                                {country.name} (+{country.callingCode})
+                            </option>
+                        ))}
+                    </select>
                     <input
                         id="phoneNumber"
                         type="tel"
-                        placeholder="+27 00 000 0000"
+                        placeholder="Enter your phone number"
                         autoComplete="tel"
                         aria-invalid={Boolean(errors.phoneNumber)}
                         {...register("phoneNumber")}
@@ -92,10 +120,21 @@ function RegisterStepOne() {
                         Alternative Phone
                     </label>
 
+                    <select
+                        {...register("alternativePhoneCountry")}
+                        aria-label="Alternative phone country"
+                        className="w-full rounded-lg border border-slate-300 px-4 py-3"
+                    >
+                        {phoneCountries.map((country) => (
+                            <option key={country.code} value={country.code}>
+                                {country.name} (+{country.callingCode})
+                            </option>
+                        ))}
+                    </select>
                     <input
                         id="alternativePhone"
                         type="tel"
-                        placeholder="Alternative contact number"
+                        placeholder="Enter alternative phone number"
                         autoComplete="tel"
                         aria-invalid={Boolean(errors.alternativePhone)}
                         {...register("alternativePhone")}
@@ -128,6 +167,23 @@ function RegisterStepOne() {
                     {errors.dateOfBirth && (
                         <p className="text-sm text-red-600" role="alert">
                             {errors.dateOfBirth.message}
+                        </p>
+                    )}
+                    {ageEligibility === "NOT_ELIGIBLE" && (
+                        <p className="text-sm text-red-600" role="alert">
+                            You must be at least 18 years old to register.
+                        </p>
+                    )}
+
+                    {ageEligibility === "UNDERWRITING_REVIEW" && (
+                        <p className="text-sm text-amber-600" role="status">
+                            Your age requires an additional insurance underwriting review.
+                        </p>
+                    )}
+
+                    {ageEligibility === "STANDARD_ASSESSMENT" && (
+                        <p className="text-sm text-green-600" role="status">
+                            Your age qualifies for the standard eligibility assessment.
                         </p>
                     )}
                 </div>

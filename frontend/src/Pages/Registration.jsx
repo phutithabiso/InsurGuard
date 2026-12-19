@@ -9,6 +9,8 @@ import RegistrationStepOne from "../Component/RegisterStepOne";
 import { personalDetailsSchema } from "../Schema/registerSchema";
 import RegisterStepTwo from "../Component/RegisterStepTwo";
 import { registrationSchema } from "../Schema/RegisterSchema";
+import RegisterStepThree from "../Component/RegisterStepThree";
+
 
 const registrationSteps = [
     { id: 1, label: "Personal Details" },
@@ -31,6 +33,9 @@ function RegisterPage() {
             email: "",
             phoneNumber: "",
             alternativePhone: "",
+            phoneCountry: "ZA",
+            alternativePhoneCountry: "ZA",
+
             // STEP 2
             streetAddress: "",
             suburb: "",
@@ -38,6 +43,12 @@ function RegisterPage() {
             province: "",
             postalCode: "",
             country: "",
+
+            // STEP 3
+            identity :"",
+            identityNumber:"",
+            issuingCountry:"",
+            nationality: ""
         },
     });
 
@@ -63,6 +74,16 @@ function RegisterPage() {
                 "province",
                 "postalCode",
                 "country",
+            ]);
+
+            if (!valid) return;
+        }
+        if (currentStep === 3) {
+            const valid = await methods.trigger([
+                "identityType",
+                "identityNumber",
+                "issuingCountry",
+                "nationality",
             ]);
 
             if (!valid) return;
@@ -237,12 +258,7 @@ function RegisterPage() {
 
                                 {currentStep === 2 && <RegisterStepTwo />}
 
-                                {currentStep === 3 && (
-                                    <div>
-                                        <h2>Identity Verification</h2>
-                                        <p>Identity step has not been implemented yet.</p>
-                                    </div>
-                                )}
+                                {currentStep === 3 && <RegisterStepThree />}
 
                                 {currentStep === 4 && (
                                     <div>
