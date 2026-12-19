@@ -7,6 +7,8 @@ import vehicles from "../assets/img-bg.jpeg";
 
 import RegistrationStepOne from "../Component/RegisterStepOne";
 import { personalDetailsSchema } from "../Schema/registerSchema";
+import RegisterStepTwo from "../Component/RegisterStepTwo";
+import { registrationSchema } from "../Schema/RegisterSchema";
 
 const registrationSteps = [
     { id: 1, label: "Personal Details" },
@@ -19,7 +21,8 @@ function RegisterPage() {
     const [currentStep, setCurrentStep] = useState(1);
 
     const methods = useForm({
-        resolver: zodResolver(personalDetailsSchema),
+
+        resolver: zodResolver(registrationSchema),
         mode: "onTouched",
         defaultValues: {
             fullName: "",
@@ -28,6 +31,13 @@ function RegisterPage() {
             email: "",
             phoneNumber: "",
             alternativePhone: "",
+            // STEP 2
+            streetAddress: "",
+            suburb: "",
+            city: "",
+            province: "",
+            postalCode: "",
+            country: "",
         },
     });
 
@@ -40,6 +50,19 @@ function RegisterPage() {
                 "email",
                 "phoneNumber",
                 "alternativePhone",
+
+            ]);
+
+            if (!valid) return;
+        }
+        if (currentStep === 2) {
+            const valid = await methods.trigger([
+                "streetAddress",
+                "suburb",
+                "city",
+                "province",
+                "postalCode",
+                "country",
             ]);
 
             if (!valid) return;
@@ -212,22 +235,19 @@ function RegisterPage() {
                             <div className="flex-1">
                                 {currentStep === 1 && <RegistrationStepOne />}
 
-                                {currentStep > 1 && (
-                                    <div className="rounded-2xl border border-dashed border-slate-200 bg-white px-6 py-16 text-center">
-                                        <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-teal-700/10 text-lg font-bold text-teal-700">
-                                            {currentStep}
-                                        </span>
-                                        <h2 className="mt-4 text-2xl font-bold text-[#051B2C]">
-                                            {
-                                                registrationSteps[
-                                                currentStep - 1
-                                                    ].label
-                                            }
-                                        </h2>
-                                        <p className="mx-auto mt-2 max-w-sm text-sm text-slate-500">
-                                            This registration step has not been
-                                            implemented yet.
-                                        </p>
+                                {currentStep === 2 && <RegisterStepTwo />}
+
+                                {currentStep === 3 && (
+                                    <div>
+                                        <h2>Identity Verification</h2>
+                                        <p>Identity step has not been implemented yet.</p>
+                                    </div>
+                                )}
+
+                                {currentStep === 4 && (
+                                    <div>
+                                        <h2>Account Security</h2>
+                                        <p>Security step has not been implemented yet.</p>
                                     </div>
                                 )}
                             </div>

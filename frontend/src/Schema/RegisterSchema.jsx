@@ -74,3 +74,31 @@ export const personalDetailsSchema = z.object({
         ])
     ),
 });
+
+export const registrationSchema = personalDetailsSchema.extend({
+    streetAddress: z.string().max(
+        255,
+        "Street address cannot exceed 255 characters."
+    ),
+    suburb: z.string().max(
+        100,
+        "Suburb cannot exceed 100 characters."
+    ),
+    city: z.string().max(
+        100,
+        "City cannot exceed 100 characters."
+    ),
+    province: z.string().max(
+        100,
+        "Province cannot exceed 100 characters."
+    ),
+    postalCode: z.string().max(
+        20,
+        "Postal code cannot exceed 20 characters."
+    ),
+    country: z.string().max(
+        100,
+        "Country cannot exceed 100 characters."
+    ),
+});
+
