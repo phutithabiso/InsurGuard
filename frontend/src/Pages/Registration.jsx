@@ -33,9 +33,6 @@ function RegisterPage() {
             email: "",
             phoneNumber: "",
             alternativePhone: "",
-            phoneCountry: "ZA",
-            alternativePhoneCountry: "ZA",
-
             // STEP 2
             streetAddress: "",
             suburb: "",

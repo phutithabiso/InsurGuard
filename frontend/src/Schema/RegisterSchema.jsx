@@ -1,33 +1,9 @@
 import { z } from "zod";
-import { parsePhoneNumberFromString } from "libphonenumber-js";
+
 
 // Accept South African local numbers or international numbers.
-const phoneNumberSchema = z.string().trim().min(1, "Phone number is required.");
+const phoneRegex = /^\+?[0-9\s()-]{7,20}$/;
 
-// Validate a phone number using its selected country.
-function validatePhoneNumber(value, countryCode, ctx, fieldName) {
-    if (!value || !value.trim()) {
-        ctx.addIssue({
-            code: "custom",
-            path: [fieldName],
-            message: "Phone number is required.",
-        });
-        return;
-    }
-
-    const phoneNumber = parsePhoneNumberFromString(
-        value.trim(),
-        countryCode
-    );
-
-    if (!phoneNumber || !phoneNumber.isValid()) {
-        ctx.addIssue({
-            code: "custom",
-            path: [fieldName],
-            message: `Enter a valid phone number for ${countryCode}.`,
-        });
-    }
-}
 // Validate date format, calendar validity and future dates.
 const dateOfBirthSchema = z
     .string()
@@ -140,10 +116,11 @@ export const personalDetailsSchema = z.object({
         .email("Please enter a valid email address.")
         .max(254, "Email address is too long."),
 
-    phoneNumber: z.string().trim().min(
-        1,
-        "Phone number is required."
-    ),
+    phoneNumber: z
+        .string()
+        .trim()
+        .regex(phoneRegex, "Please enter a valid phone number."),
+
     alternativePhone: z.preprocess(
         (value) =>
             typeof value === "string" && value.trim() === ""
@@ -159,10 +136,6 @@ export const personalDetailsSchema = z.object({
             ),
         ])
     ),
-    // Frontend-only country selections
-    phoneCountry: z.string().length(2).default("ZA"),
-
-    alternativePhoneCountry: z.string().length(2).default("ZA"),
 });
 
 export const registrationSchema = personalDetailsSchema
@@ -225,30 +198,6 @@ export const registrationSchema = personalDetailsSchema
             .max(100, "Nationality cannot exceed 100 characters."),
     })
     .superRefine((data, ctx) => {
-
-// MAIN PHONE NUMBER VALIDATION
-        validatePhoneNumber(
-            data.phoneNumber,
-            data.phoneCountry,
-            ctx,
-            "phoneNumber"
-        );
-
-// ALTERNATIVE PHONE NUMBER VALIDATION
-        if (data.alternativePhone?.trim()) {
-            const alternativePhone = parsePhoneNumberFromString(
-                data.alternativePhone.trim(),
-                data.alternativePhoneCountry
-            );
-
-            if (!alternativePhone || !alternativePhone.isValid()) {
-                ctx.addIssue({
-                    code: "custom",
-                    path: ["alternativePhone"],
-                    message: `Enter a valid alternative phone number for ${data.alternativePhoneCountry}.`,
-                });
-            }
-        }
         // APPLICANT AGE ELIGIBILITY
         const applicantAge = calculateApplicantAge(data.dateOfBirth);
 
