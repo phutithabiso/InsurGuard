@@ -58,6 +58,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     private final MfaVerificationService mfaVerificationService;
     private final LoginAuditService loginAuditService;
 
+
     public AuthenticationServiceImpl(AuthenticationManager authenticationManager,
                                      UserDetailsService userDetailsService,
                                      SecurityContextRepository securityContextRepository,

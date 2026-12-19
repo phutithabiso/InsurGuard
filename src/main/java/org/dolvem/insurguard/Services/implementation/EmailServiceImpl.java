@@ -58,6 +58,41 @@ public class EmailServiceImpl implements EmailService {
         sendMessage(message);
 
     }
+
+
+    @Override
+    public void sendPasswordResetLink(String email, String resetUrl) {
+
+        if (email == null || email.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Recipient email address is required"
+            );
+        }
+
+        if (resetUrl == null || resetUrl.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Password reset URL is required"
+            );
+        }
+
+        SimpleMailMessage message = new SimpleMailMessage();
+
+        message.setTo(email.trim());
+        message.setSubject("InsureGuard - Password Reset");
+
+        message.setText(
+                "Hello,\n\n"
+                        + "We received a request to reset your InsureGuard password.\n\n"
+                        + "Open the link below to choose a new password:\n\n"
+                        + resetUrl
+                        + "\n\nThis link expires in 15 minutes and can only be used once."
+                        + "\n\nIf you did not request a password reset, ignore this email."
+        );
+
+        sendMessage(message);
+    }
+
+
     private void sendMessage(SimpleMailMessage message) {
         try{
             mailSender.send(message);
