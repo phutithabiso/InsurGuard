@@ -66,7 +66,7 @@ public class SecurityConfig {
                         // public customer register endpoint
                         .requestMatchers(
                                 HttpMethod.POST,
-                                "/api/v1/customer/register"
+                                "/api/v1/customers/register"
                         )
                         .permitAll()
                         // public authentication endpoint

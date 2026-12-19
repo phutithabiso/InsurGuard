@@ -29,7 +29,7 @@ public class CustomerIdentityController {
     public ResponseEntity<CustomerIdentityResponse> submitIdentity(
             @Valid @RequestBody CustomerIdentityRequest request, Authentication authentication
             ){
-        CustomerCredential credential = new CustomerCredential();
+        CustomerCredential credential =  getAuthenticatedCredential(authentication);
         CustomerIdentityResponse response = identityService.submitIdentity(
                 credential.getCustomer().getCustomerId(),request);
 
@@ -39,7 +39,7 @@ public class CustomerIdentityController {
     public ResponseEntity<CustomerIdentityResponse> getCustomerIdentity(
             Authentication authentication
     ){
-        CustomerCredential credential = new CustomerCredential();
+        CustomerCredential credential =  getAuthenticatedCredential(authentication);
         CustomerIdentityResponse response = identityService.getCustomerIdentity(
                 credential.getCustomer().getCustomerId()
         );
