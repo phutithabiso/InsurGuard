@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/v1/customers")
-@CrossOrigin("")
+@CrossOrigin("http://localhost:5173")
 public class CustomerController {
     private  final CustomerService customerService;
 

@@ -17,6 +17,7 @@ import java.nio.file.AccessDeniedException;
 
 @RestController
 @RequestMapping("api/v1/customer/me/identity")
+@CrossOrigin("http://localhost:5173")
 public class CustomerIdentityController {
     private final CustomerIdentityService identityService;
     private final CustomerCredentialRepository repository;
