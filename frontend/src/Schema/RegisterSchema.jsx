@@ -1,4 +1,3 @@
-
 import { z } from "zod";
 
 // Accept South African local numbers or international numbers.
@@ -148,7 +147,35 @@ export const addressSchema = z.object({
         .max(100, "Country cannot exceed 100 characters."),
 });
 
-// STEP 3: Account Security
+// STEP 3: Identity Details
+export const identitySchema = z.object({
+    identityType: z.enum(
+        ["SOUTH_AFRICAN_ID", "PASSPORT"],
+        {
+            error: "Please select an identity type.",
+        }
+    ),
+
+    identityNumber: z
+        .string()
+        .trim()
+        .min(1, "Identity number is required.")
+        .max(100, "Identity number cannot exceed 100 characters."),
+
+    issuingCountry: z
+        .string()
+        .trim()
+        .min(1, "Issuing country is required.")
+        .max(100, "Issuing country cannot exceed 100 characters."),
+
+    nationality: z
+        .string()
+        .trim()
+        .min(1, "Nationality is required.")
+        .max(100, "Nationality cannot exceed 100 characters."),
+});
+
+// STEP 4: Account Security
 export const accountSecuritySchema = z.object({
     password: z
         .string()
@@ -164,6 +191,7 @@ export const accountSecuritySchema = z.object({
 // COMPLETE REGISTRATION SCHEMA
 export const registrationSchema = personalDetailsSchema
     .extend(addressSchema.shape)
+    .extend(identitySchema.shape)
     .extend(accountSecuritySchema.shape)
     .superRefine((data, context) => {
 

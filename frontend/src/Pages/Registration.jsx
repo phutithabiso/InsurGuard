@@ -69,7 +69,7 @@ function Registration() {
             // STEP 4
             password: "",
             confirmPassword: "",
-            mfaMethod: "",
+            // mfaMethod: "",
         },
     });
 
@@ -115,7 +115,7 @@ function Registration() {
             const valid = await methods.trigger([
                 "password",
                 "confirmPassword",
-                "mfaMethod",
+                // "mfaMethod",
             ]);
 
             if (!valid) return;
@@ -165,18 +165,29 @@ function Registration() {
 
         // Only send fields accepted by CustomerRegistrationRequest.
         const customerData = {
+            // Personal details
             fullName: data.fullName.trim(),
             dateOfBirth: data.dateOfBirth,
             gender: data.gender,
             email: submittedEmail,
             phoneNumber: data.phoneNumber.trim(),
             alternativePhone: data.alternativePhone?.trim() || null,
+
+            // Residential address
             streetAddress: data.streetAddress.trim(),
             suburb: data.suburb.trim(),
             city: data.city.trim(),
             province: data.province.trim(),
             postalCode: data.postalCode.trim(),
             country: data.country.trim(),
+
+            // Identity information
+            identityType: data.identityType,
+            identityNumber: data.identityNumber.trim(),
+            issuingCountry: data.issuingCountry.trim(),
+            nationality: data.nationality.trim(),
+
+            // Account security
             password: data.password,
         };
 

@@ -139,7 +139,6 @@ function RegisterStepThree() {
                         <input
                             id="issuingCountry"
                             type="text"
-                            value="South Africa"
                             readOnly
                             {...register("issuingCountry")}
                             className="w-full rounded-xl border border-slate-300 bg-slate-100 px-4 py-3"
