@@ -14,6 +14,8 @@ import RegisterStepFour from "../Component/RegisterStepFour";
 import { registrationSchema } from "../Schema/RegisterSchema";
 import { registerCustomers } from "../Services/customerService";
 
+import EmailVerification from "./EmailVerification";
+
 const registrationSteps = [
     { id: 1, label: "Personal Details" },
     { id: 2, label: "Address" },
@@ -31,6 +33,10 @@ function Registration() {
 
     const logoClickCount = useRef(0);
     const logoClickTimeout = useRef(null);
+
+    const [showEmailVerification, setShowEmailVerification] = useState(false);
+    const [verificationEmail, setVerificationEmail] = useState("");
+
 
     useEffect(() => {
         return () => {
@@ -194,11 +200,13 @@ function Registration() {
         try {
             const response = await registerCustomers(customerData);
 
-            const registeredEmail = response?.email || submittedEmail;
+// CustomerRegistrationResponse contains customer.email.
+            const registeredEmail =
+                response?.customer?.email || submittedEmail;
 
-            setRegistrationMessage(
-                `Your account has been created successfully. A verification link has been sent to ${registeredEmail}. Please check your inbox and verify your email before signing in.`
-            );
+// Keep the email and display the verification screen.
+            setVerificationEmail(registeredEmail);
+            setShowEmailVerification(true);
 
             methods.reset();
         } catch (error) {
@@ -211,7 +219,10 @@ function Registration() {
     };
 
     const isLastStep = currentStep === registrationSteps.length;
-
+// Show email verification after successful registration.
+    if (showEmailVerification) {
+        return <EmailVerification email={verificationEmail} />;
+    }
     return (
         <FormProvider {...methods}>
             <main className="relative isolate flex min-h-screen items-center justify-center overflow-hidden px-4 py-8 sm:px-8">

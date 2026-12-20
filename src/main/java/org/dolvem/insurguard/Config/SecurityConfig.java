@@ -83,18 +83,30 @@ public class SecurityConfig {
                                 "/api/auth/password/reset"
                         ).permitAll()
 
-                        // PUBLIC: API documentation.
-                        .requestMatchers(
-                                "/swagger-ui/**",
-                                "/v3/api-docs/**"
-                        ).permitAll()
+                                // PUBLIC: API documentation.
+                                .requestMatchers(
+                                        "/swagger-ui/**",
+                                        "/v3/api-docs/**"
+                                ).permitAll()
 
-                        // PROTECTED: Customer endpoints.
-                        .requestMatchers(
-                                "/api/v1/customers/**",
-                                "/api/v1/customer/**",
-                                "/api/customers/**"
-                        ).hasRole("CUSTOMER")
+// PUBLIC: Email verification.
+// Customers must be able to verify before logging in.
+                                .requestMatchers(
+                                        HttpMethod.GET,
+                                        "/api/v1/customers/verify-email"
+                                ).permitAll()
+
+                                .requestMatchers(
+                                        HttpMethod.POST,
+                                        "/api/v1/customers/verify-email"
+                                ).permitAll()
+
+// PROTECTED: Customer endpoints.
+                                .requestMatchers(
+                                        "/api/v1/customers/**",
+                                        "/api/v1/customer/**",
+                                        "/api/customers/**"
+                                ).hasRole("CUSTOMER")
 
                         // PROTECTED: Administrator endpoints.
                         .requestMatchers(
