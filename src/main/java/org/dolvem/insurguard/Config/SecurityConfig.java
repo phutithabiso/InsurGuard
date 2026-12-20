@@ -1,3 +1,4 @@
+
 package org.dolvem.insurguard.Config;
 
 import org.dolvem.insurguard.Services.implementation.UserDetailsServiceImpl;
@@ -9,9 +10,7 @@ import org.springframework.security.authentication.dao.DaoAuthenticationProvider
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
@@ -20,56 +19,61 @@ import org.springframework.security.web.context.SecurityContextRepository;
 @Configuration
 public class SecurityConfig {
 
-    //using Argon password encoder to generate the salted password hash
+    // Password hashing using Argon2.
     @Bean
     public PasswordEncoder passwordEncoder() {
-
-        return  Argon2PasswordEncoder
-                .defaultsForSpringSecurity_v5_8();
-
+        return Argon2PasswordEncoder.defaultsForSpringSecurity_v5_8();
     }
-    // retrieve customer credentials and verified submitted password
+
+    // Authenticate users using stored credentials.
     @Bean
     public DaoAuthenticationProvider daoAuthenticationProvider(
             UserDetailsServiceImpl userDetailsService,
             PasswordEncoder passwordEncoder
     ) {
-        DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetailsService);
+        DaoAuthenticationProvider provider =
+                new DaoAuthenticationProvider(userDetailsService);
+
         provider.setPasswordEncoder(passwordEncoder);
 
         return provider;
     }
-    // am confiquring authentication infrastructure to provide the manager
+
+    // Authentication infrastructure.
     @Bean
     public AuthenticationManager authenticationManager(
             AuthenticationConfiguration configuration
     ) throws Exception {
-
         return configuration.getAuthenticationManager();
     }
-    // To persist authentication in the HTTP session
+
+    // Persist authenticated users in HTTP sessions.
     @Bean
     public SecurityContextRepository securityContextRepository() {
-
         return new HttpSessionSecurityContextRepository();
     }
-    // SecurityFilterChain to determine  which HTTP request are public
-    //and how to handle sessions and unauthorized access
+
+    // Main application security configuration.
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
             SecurityContextRepository securityContextRepository
     ) throws Exception {
+
         http
+                // CSRF protection disabled for the current API configuration.
                 .csrf(csrf -> csrf.disable())
+
+                // Request authorization rules.
                 .authorizeHttpRequests(auth -> auth
-                        // public customer register endpoint
+
+                        // PUBLIC: Customer registration.
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/v1/customers/register"
-                        )
-                        .permitAll()
-                        // public authentication endpoint
+                        ).permitAll()
+
+                        // PUBLIC: Authentication endpoints.
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/v1/auth/login",
@@ -77,34 +81,45 @@ public class SecurityConfig {
                                 "/api/v1/auth/mfa/verify",
                                 "/api/auth/password/forgot",
                                 "/api/auth/password/reset"
+                        ).permitAll()
 
+                        // PUBLIC: API documentation.
+                        .requestMatchers(
+                                "/swagger-ui/**",
+                                "/v3/api-docs/**"
+                        ).permitAll()
 
-                ).permitAll()
-                        // for public documentation
-                                .requestMatchers(
-                        "/swagger-ui/**",
-                                        "/v3/api/docs/**")
-                        .permitAll()
-                        // customer endpoint
-                        .requestMatchers("/api/customers/**")
-                         .hasRole("CUSTOMER")
+                        // PROTECTED: Customer endpoints.
+                        .requestMatchers(
+                                "/api/v1/customers/**",
+                                "/api/v1/customer/**",
+                                "/api/customers/**"
+                        ).hasRole("CUSTOMER")
 
-                        //Admin endpoint
-                        .requestMatchers("/api/admin/**")
-                         .hasRole("ADMIN")
+                        // PROTECTED: Administrator endpoints.
+                        .requestMatchers(
+                                "/api/v1/admin/**",
+                                "/api/admin/**"
+                        ).hasRole("ADMIN")
 
-                // everything else requires authentication
-                .anyRequest().authenticated())
+                        // Everything else requires authentication.
+                        .anyRequest().authenticated()
+                )
 
+                // Session management.
                 .sessionManagement(session -> session
-                        .sessionCreationPolicy(
-                                SessionCreationPolicy.IF_REQUIRED
-                        ))
-                .securityContext(context -> context
-                        .securityContextRepository(securityContextRepository))
-                .formLogin(form -> form.disable())
-                .httpBasic(bacicket -> bacicket.disable());
+                        .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
+                )
 
-    return http.build();
+                // Persist the security context.
+                .securityContext(context -> context
+                        .securityContextRepository(securityContextRepository)
+                )
+
+                // Disable default login mechanisms.
+                .formLogin(form -> form.disable())
+                .httpBasic(basic -> basic.disable());
+
+        return http.build();
     }
 }

@@ -1,7 +1,10 @@
 package org.dolvem.insurguard.Services.implementation;
 
+import org.dolvem.insurguard.DTOs.Request.CustomerIdentityRequest;
 import org.dolvem.insurguard.DTOs.Request.CustomerProfileUpdateRequest;
 import org.dolvem.insurguard.DTOs.Request.CustomerRegistrationRequest;
+import org.dolvem.insurguard.DTOs.Response.CustomerIdentityResponse;
+import org.dolvem.insurguard.DTOs.Response.CustomerRegistrationResponse;
 import org.dolvem.insurguard.DTOs.Response.CustomerResponse;
 import org.dolvem.insurguard.Entity.*;
 import org.dolvem.insurguard.Entity.Customer;
@@ -10,10 +13,13 @@ import org.dolvem.insurguard.Entity.Enums.AccountStatus;
 import org.dolvem.insurguard.Entity.Enums.CredentialStatus;
 import org.dolvem.insurguard.Entity.Enums.RoleName;
 import org.dolvem.insurguard.Repository.CustomerCredentialRepository;
+import org.dolvem.insurguard.Repository.CustomerIdentityRepository;
 import org.dolvem.insurguard.Repository.CustomerRepository;
 import org.dolvem.insurguard.Repository.CustomerRoleRepository;
+import org.dolvem.insurguard.Services.CustomerIdentityService;
 import org.dolvem.insurguard.Services.CustomerService;
 import org.dolvem.insurguard.Services.EmailVerificationService;
+import org.dolvem.insurguard.Services.IdentityEncryptionService;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -35,35 +41,41 @@ public class CustomerServiceImpl implements CustomerService {
     private final PasswordEncoder passwordEncoder;
     private final EmailVerificationService emailVerificationService;
 
+    private final CustomerIdentityService customerIdentityService;
     public CustomerServiceImpl(CustomerRepository customerRepository,
                                CustomerCredentialRepository credentialRepository,
                                CustomerRoleRepository roleRepository,
-                               PasswordEncoder passwordEncoder, EmailVerificationService emailVerificationService) {
+                               PasswordEncoder passwordEncoder, EmailVerificationService emailVerificationService, CustomerIdentityRepository identityRepository, IdentityEncryptionService encryptionService, CustomerIdentityService customerIdentityService) {
         this.customerRepository = customerRepository;
         this.credentialRepository = credentialRepository;
         this.roleRepository = roleRepository;
         this.passwordEncoder = passwordEncoder;
         this.emailVerificationService = emailVerificationService;
+        this.customerIdentityService = customerIdentityService;
     }
+
 
     @Override
     @Transactional
-    public CustomerResponse registerCustomer(CustomerRegistrationRequest request) {
+    public CustomerRegistrationResponse registerCustomer(CustomerRegistrationRequest request) {
+
         String normalizeEmail = request.email().trim()
                 .toLowerCase(Locale.ROOT);
-        // we are checking if an email already exits
-        if(credentialRepository.existsByLoginEmail(normalizeEmail)) {
+
+        // 1. Check whether the email already exists.
+        if (credentialRepository.existsByLoginEmail(normalizeEmail)) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT, "Email already exists");
         }
+
         Instant now = Instant.now();
-        // now we are creating a profile
+
+        // 2. Create the customer profile.
         Customer customer = new Customer();
 
         customer.setFullName(request.fullName().trim());
         customer.setDateOfBirth(request.dateOfBirth());
         customer.setGender(trimToNull(request.gender()));
-
 
         customer.setPhoneNumber(request.phoneNumber() == null
                 ? null : request.phoneNumber().trim());
@@ -76,40 +88,54 @@ public class CustomerServiceImpl implements CustomerService {
         customer.setPostalCode(trimToNull(request.postalCode()));
         customer.setCountry(trimToNull(request.country()));
 
-
         customer.setAccountStatus(AccountStatus.PENDING);
         customer.setCreated_at(now);
         customer.setUpdated_at(now);
 
         Customer savedCustomer = customerRepository.save(customer);
 
-        //2. creating customer credential
+        // 3. Create and persist the customer's identity.
+        CustomerIdentityResponse identityResponse =
+                customerIdentityService.submitIdentity(
+                        savedCustomer.getCustomerId(),
+                        new CustomerIdentityRequest(
+                                request.identityType(),
+                                request.identityNumber(),
+                                request.issuingCountry(),
+                                request.nationality()
+                        )
+                );
+        // 4. Create the customer's login credentials.
         CustomerCredential credential = new CustomerCredential();
 
         credential.setCustomer(savedCustomer);
         credential.setLoginEmail(normalizeEmail);
-
-        // we have to hash the password
         credential.setPasswordHash(passwordEncoder.encode(request.password()));
         credential.setCredentialStatus(CredentialStatus.PENDING_VERIFICATION);
         credential.setCreated_at(now);
         credential.setPasswordResetRequired(false);
-        credential.setCreated_at(now);
         credential.setUpdated_at(now);
 
-        //save credential
-        CustomerCredential savedCredential = credentialRepository.save(credential);
+        CustomerCredential savedCredential =
+                credentialRepository.save(credential);
 
-        //3. Now we assign the default CUSTOMER role
+        // 5. Assign the default CUSTOMER role.
         CustomerRole customerRole = new CustomerRole();
+
         customerRole.setCustomer(savedCustomer);
         customerRole.setRoleName(RoleName.CUSTOMER);
+
         roleRepository.save(customerRole);
-        // Send the customer an email verification link.
+
+        // 6. Send the email verification link.
         emailVerificationService.sendVerificationEmail(savedCredential);
 
-        return toCustomerResponse(savedCustomer,savedCredential);
+        return new CustomerRegistrationResponse(
+                toCustomerResponse(savedCustomer, savedCredential),
+                identityResponse
+        );
     }
+
 
 
 

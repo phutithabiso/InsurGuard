@@ -1,3 +1,4 @@
+
 import { useEffect, useRef, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -9,7 +10,9 @@ import RegistrationStepOne from "../Component/RegisterStepOne";
 import RegisterStepTwo from "../Component/RegisterStepTwo";
 import RegisterStepThree from "../Component/RegisterStepThree";
 import RegisterStepFour from "../Component/RegisterStepFour";
+
 import { registrationSchema } from "../Schema/RegisterSchema";
+import { registerCustomers } from "../Services/customerService";
 
 const registrationSteps = [
     { id: 1, label: "Personal Details" },
@@ -18,14 +21,16 @@ const registrationSteps = [
     { id: 4, label: "Security" },
 ];
 
-
 function Registration() {
     const [currentStep, setCurrentStep] = useState(1);
     const [showAdminAccess, setShowAdminAccess] = useState(false);
 
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [registrationMessage, setRegistrationMessage] = useState("");
+    const [registrationError, setRegistrationError] = useState("");
+
     const logoClickCount = useRef(0);
     const logoClickTimeout = useRef(null);
-
 
     useEffect(() => {
         return () => {
@@ -36,16 +41,17 @@ function Registration() {
     }, []);
 
     const methods = useForm({
-
         resolver: zodResolver(registrationSchema),
         mode: "onTouched",
         defaultValues: {
+            // STEP 1
             fullName: "",
             dateOfBirth: "",
             gender: "",
             email: "",
             phoneNumber: "",
             alternativePhone: "",
+
             // STEP 2
             streetAddress: "",
             suburb: "",
@@ -56,8 +62,8 @@ function Registration() {
 
             // STEP 3
             identityType: "",
-            identityNumber:"",
-            issuingCountry:"",
+            identityNumber: "",
+            issuingCountry: "",
             nationality: "",
 
             // STEP 4
@@ -76,11 +82,11 @@ function Registration() {
                 "email",
                 "phoneNumber",
                 "alternativePhone",
-
             ]);
 
             if (!valid) return;
         }
+
         if (currentStep === 2) {
             const valid = await methods.trigger([
                 "streetAddress",
@@ -93,6 +99,7 @@ function Registration() {
 
             if (!valid) return;
         }
+
         if (currentStep === 3) {
             const valid = await methods.trigger([
                 "identityType",
@@ -103,6 +110,7 @@ function Registration() {
 
             if (!valid) return;
         }
+
         if (currentStep === 4) {
             const valid = await methods.trigger([
                 "password",
@@ -117,6 +125,7 @@ function Registration() {
             Math.min(step + 1, registrationSteps.length)
         );
     };
+
     const handleLogoClick = () => {
         // Start the one-minute window on the first click.
         if (logoClickCount.current === 0) {
@@ -143,31 +152,76 @@ function Registration() {
         setCurrentStep((step) => Math.max(step - 1, 1));
     };
 
+    // CUSTOMER REGISTRATION
     const onSubmit = async (data) => {
-        console.log("Registration form validated successfully.");
+        if (isSubmitting) return;
 
-        // API integration will follow.
+        setIsSubmitting(true);
+        setRegistrationError("");
+        setRegistrationMessage("");
+
+        // Keep the email available for the success message.
+        const submittedEmail = data.email.trim();
+
+        // Only send fields accepted by CustomerRegistrationRequest.
+        const customerData = {
+            fullName: data.fullName.trim(),
+            dateOfBirth: data.dateOfBirth,
+            gender: data.gender,
+            email: submittedEmail,
+            phoneNumber: data.phoneNumber.trim(),
+            alternativePhone: data.alternativePhone?.trim() || null,
+            streetAddress: data.streetAddress.trim(),
+            suburb: data.suburb.trim(),
+            city: data.city.trim(),
+            province: data.province.trim(),
+            postalCode: data.postalCode.trim(),
+            country: data.country.trim(),
+            password: data.password,
+        };
+
+        try {
+            const response = await registerCustomers(customerData);
+
+            const registeredEmail = response?.email || submittedEmail;
+
+            setRegistrationMessage(
+                `Your account has been created successfully. A verification link has been sent to ${registeredEmail}. Please check your inbox and verify your email before signing in.`
+            );
+
+            methods.reset();
+        } catch (error) {
+            setRegistrationError(
+                error.message || "Registration failed. Please try again."
+            );
+        } finally {
+            setIsSubmitting(false);
+        }
     };
+
     const isLastStep = currentStep === registrationSteps.length;
 
     return (
         <FormProvider {...methods}>
             <main className="relative isolate flex min-h-screen items-center justify-center overflow-hidden px-4 py-8 sm:px-8">
-                {/* FULL-PAGE VEHICLE BACKGROUND (VALID Z-INDEX + CRISP RENDERING) */}
+
+                {/* FULL-PAGE VEHICLE BACKGROUND */}
                 <img
                     src={vehicles}
                     alt=""
                     aria-hidden="true"
                     decoding="async"
                     fetchPriority="high"
-                    className="pointer-events-none fixed  h-full w-full object-cover object-center [image-rendering:-webkit-optimize-contrast]"
+                    className="pointer-events-none fixed h-full w-full object-cover object-center [image-rendering:-webkit-optimize-contrast]"
                 />
 
                 {/* MAIN REGISTRATION CARD */}
-                <div className="relative  mx-auto grid w-full max-w-6xl overflow-hidden rounded-3xl  bg-gray shadow-300 backdrop-blur-md lg:min-h-[720px] lg:grid-cols-[0.95fr_1.3fr]">
+                <div className="relative mx-auto grid w-full max-w-6xl overflow-hidden rounded-3xl bg-gray shadow-300 backdrop-blur-md lg:min-h-[720px] lg:grid-cols-[0.95fr_1.3fr]">
+
                     {/* LEFT BRANDING PANEL */}
                     <aside className="relative flex flex-col justify-between overflow-hidden border-b border-white/60 bg-white/40 p-8 text-blue-700 sm:p-10 lg:border-b-0 lg:border-r">
-                        {/* TOP: LOGO + BADGE */}
+
+                        {/* LOGO */}
                         <div className="relative flex items-center justify-between gap-4">
                             <button
                                 type="button"
@@ -181,6 +235,7 @@ function Registration() {
                                     className="h-50 w-120 object-contain"
                                 />
                             </button>
+
                             {showAdminAccess && (
                                 <a
                                     href="/admin/login"
@@ -191,7 +246,7 @@ function Registration() {
                             )}
                         </div>
 
-                        {/* MIDDLE: HEADLINE + BENEFITS */}
+                        {/* HEADLINE AND BENEFITS */}
                         <div className="relative z-10 my-10">
                             <h1 className="text-3xl font-bold leading-tight tracking-tight text-black sm:text-4xl">
                                 Get insured and
@@ -219,20 +274,22 @@ function Registration() {
                                     },
                                     {
                                         title: "MFA Protected",
-                                        desc: "Bank-grade security for your account",
+                                        desc: "Additional protection for your account",
                                     },
                                 ].map((item) => (
                                     <div
                                         key={item.title}
                                         className="flex items-start gap-3 rounded-xl border border-white/70 bg-white/70 px-3.5 py-3 backdrop-blur-sm"
                                     >
-                                        <span className=" flex h-5 w-5 shrink-1 items-center justify-center rounded-full bg-blue-700 text-[10px] font-bold text-white">
+                                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-700 text-[10px] font-bold text-white">
                                             ✓
                                         </span>
+
                                         <div>
-                                            <p className="text-sm font-semibold font-bold text-black">
+                                            <p className="text-sm font-bold text-black">
                                                 {item.title}
                                             </p>
+
                                             <p className="text-xs text-black">
                                                 {item.desc}
                                             </p>
@@ -243,18 +300,18 @@ function Registration() {
                         </div>
 
                         {/* BOTTOM FOOTER */}
-                        <div className="relative  flex items-center justify-between border-t border-gray-600 pt-4 text-xs font-medium text-black">
+                        <div className="relative flex items-center justify-between border-t border-gray-600 pt-4 text-xs font-medium text-black">
                             <span>
                                 © {new Date().getFullYear()} InsureGuard
                             </span>
-                            <span className="text-black ">
-                                24/7 Support
-                            </span>
+
+                            <span>24/7 Support</span>
                         </div>
                     </aside>
 
                     {/* RIGHT REGISTRATION PANEL */}
                     <section className="flex flex-col bg-white px-6 py-9 backdrop-blur-sm sm:px-10 lg:px-12">
+
                         {/* STEPPER */}
                         <div className="mb-10">
                             <div className="flex items-start">
@@ -279,6 +336,7 @@ function Registration() {
                                                 >
                                                     {completed ? "✓" : step.id}
                                                 </div>
+
                                                 <span
                                                     className={`mt-2 whitespace-nowrap text-xs font-semibold transition-colors ${
                                                         active || completed
@@ -290,19 +348,17 @@ function Registration() {
                                                 </span>
                                             </div>
 
-                                            {index <
-                                                registrationSteps.length -
-                                                1 && (
-                                                    <div className="mx-2 mb-6 h-1 flex-1 overflow-hidden rounded-full bg-slate-200">
-                                                        <div
-                                                            className={`h-full rounded-full bg-teal-700 transition-all duration-300 ${
-                                                                completed
-                                                                    ? "w-full"
-                                                                    : "w-0"
-                                                            }`}
-                                                        />
-                                                    </div>
-                                                )}
+                                            {index < registrationSteps.length - 1 && (
+                                                <div className="mx-2 mb-6 h-1 flex-1 overflow-hidden rounded-full bg-slate-200">
+                                                    <div
+                                                        className={`h-full rounded-full bg-teal-700 transition-all duration-300 ${
+                                                            completed
+                                                                ? "w-full"
+                                                                : "w-0"
+                                                        }`}
+                                                    />
+                                                </div>
+                                            )}
                                         </div>
                                     );
                                 })}
@@ -314,6 +370,28 @@ function Registration() {
                             onSubmit={methods.handleSubmit(onSubmit)}
                             className="flex flex-1 flex-col"
                         >
+
+                            {/* SUCCESS MESSAGE */}
+                            {registrationMessage && (
+                                <div
+                                    role="status"
+                                    aria-live="polite"
+                                    className="mb-4 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700"
+                                >
+                                    {registrationMessage}
+                                </div>
+                            )}
+
+                            {/* ERROR MESSAGE */}
+                            {registrationError && (
+                                <div
+                                    role="alert"
+                                    className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+                                >
+                                    {registrationError}
+                                </div>
+                            )}
+
                             <div className="flex-1">
                                 {currentStep === 1 && <RegistrationStepOne />}
 
@@ -324,9 +402,9 @@ function Registration() {
                                 {currentStep === 4 && <RegisterStepFour />}
                             </div>
 
-
                             {/* NAVIGATION FOOTER */}
-                            <div className=" flex  gap-4 border-t border-slate-200 pt-6 sm:flex-row sm:items-center sm:justify-between">
+                            <div className="flex gap-4 border-t border-slate-200 pt-6 sm:flex-row sm:items-center sm:justify-between">
+
                                 <p className="text-sm text-slate-500">
                                     Already have an account?{" "}
                                     <a
@@ -342,7 +420,8 @@ function Registration() {
                                         <button
                                             type="button"
                                             onClick={handleBack}
-                                            className="rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-[#051B2C] transition hover:border-slate-400 hover:bg-slate-50"
+                                            disabled={isSubmitting}
+                                            className="rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-[#051B2C] transition hover:border-slate-400 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                                         >
                                             ← Back
                                         </button>
@@ -351,15 +430,19 @@ function Registration() {
                                     {isLastStep ? (
                                         <button
                                             type="submit"
-                                            className="rounded-xl bg-teal-700 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-teal-700/20 transition hover:bg-teal-900"
+                                            disabled={isSubmitting}
+                                            className="rounded-xl bg-teal-700 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-teal-700/20 transition hover:bg-teal-900 disabled:cursor-not-allowed disabled:opacity-50"
                                         >
-                                            Complete Registration
+                                            {isSubmitting
+                                                ? "Creating Account..."
+                                                : "Complete Registration"}
                                         </button>
                                     ) : (
                                         <button
                                             type="button"
                                             onClick={handleNext}
-                                            className="rounded-xl bg-teal-700 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-teal-700/25 transition hover:bg-blue-600"
+                                            disabled={isSubmitting}
+                                            className="rounded-xl bg-teal-700 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-teal-700/25 transition hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
                                         >
                                             Next Step →
                                         </button>

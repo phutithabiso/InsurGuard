@@ -1,9 +1,7 @@
 package org.dolvem.insurguard.DTOs.Request;
 
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
+import org.dolvem.insurguard.Entity.Enums.IdentityType;
 
 import java.time.LocalDate;
 
@@ -56,6 +54,21 @@ public record CustomerRegistrationRequest(
 
         @Size(max = 100)
         String country,
+        // Identity information
+        @NotNull(message = "Identity type is required")
+        IdentityType identityType,
+
+        @NotBlank(message = "Identity number is required")
+        @Size(max = 100, message = "Identity number cannot exceed 100 characters")
+        String identityNumber,
+
+        @NotBlank(message = "Issuing country is required")
+        @Size(max = 100, message = "Issuing country cannot exceed 100 characters")
+        String issuingCountry,
+
+        @NotBlank(message = "Nationality is required")
+        @Size(max = 100, message = "Nationality cannot exceed 100 characters")
+        String nationality,
 
         @NotBlank(message = "Password is required")
         @Size(min = 12, max = 128,
